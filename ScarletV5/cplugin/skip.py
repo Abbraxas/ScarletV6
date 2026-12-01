@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 from pyrogram import filters, Client
 from pyrogram.types import InlineKeyboardMarkup, Message
 
@@ -154,7 +155,7 @@ async def skip(cli, message: Message, _, chat_id):
         db[chat_id][0]["mystic"] = run
         db[chat_id][0]["markup"] = "tg"
     elif "vid_" in queued:
-        mystic = await message.reply_text(_["call_7"], link_preview=False)
+        mystic = await message.reply_text(_["call_7"], **NO_PREVIEW)
         try:
             file_path, direct = await YouTube.download(
                 videoid,

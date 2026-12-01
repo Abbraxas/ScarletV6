@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 from ScarletV5 import app
 from pyrogram import Client, filters
 
@@ -50,6 +51,6 @@ async def getid(client, message):
 
     await message.reply_text(
         text,
-        link_preview=False,
+        **NO_PREVIEW,
         parse_mode=ParseMode.DEFAULT,
     )

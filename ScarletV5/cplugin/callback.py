@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 import asyncio
 import random
 from pyrogram.enums import ChatMemberStatus
@@ -161,7 +162,7 @@ async def del_back_playlist(client, CallbackQuery, _):
         if pages == 0:
             buttons = panel_markup_3(_, videoid, chat_id)
         if pages == 4:
-            buttons = panel_markup_
+            buttons = panel_markup_1(_, videoid, chat_id)
         if pages == 3:
             buttons = panel_markup_4(
                 _,
@@ -179,7 +180,7 @@ async def del_back_playlist(client, CallbackQuery, _):
 
 
 @Client.on_callback_query(filters.regex("unban_assistant"))
-async def unban_assistant(_, callback: CallbackQuery):
+async def unban_assistant(client, callback: CallbackQuery):
     chat_id = callback.message.chat.id
     userbot = await get_assistant(chat_id)
 
@@ -481,7 +482,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             await CallbackQuery.edit_message_text(txt, reply_markup=close_markup(_))
         elif "vid_" in queued:
             mystic = await CallbackQuery.message.reply_text(
-                _["call_7"], link_preview=False
+                _["call_7"], **NO_PREVIEW
             )
             try:
                 file_path, direct = await YouTube.download(
@@ -554,7 +555,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                         else TELEGRAM_VIDEO_URL
                     ),
                     caption=_["stream_1"].format(
-                        C_SUPPORT_CHAT, title[:23], duration, user
+                        C_SUPPORT_CHAT, title[:23], duration, user, CallbackQuery.from_user.id
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
@@ -569,7 +570,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                         else TELEGRAM_VIDEO_URL
                     ),
                     caption=_["stream_1"].format(
-                        C_SUPPORT_CHAT, title[:23], duration, user
+                        C_SUPPORT_CHAT, title[:23], duration, user, CallbackQuery.from_user.id
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
@@ -645,8 +646,8 @@ async def del_back_playlist(client, CallbackQuery, _):
             db[chat_id][0]["played"] -= duration_to_skip
         else:
             db[chat_id][0]["played"] += duration_to_skip
-        string = _["admin_25"].format(seconds_to_min(to_seek))
-        await mystic.edit_text(f"{string}\n\nᴄʜᴀɴɢᴇs ᴅᴏɴᴇ ʙʏ : {mention} !")
+        string = _["admin_25"].format(seconds_to_min(to_seek), mention)
+        await mystic.edit_text(string)
 
 # Zeo
 async def markup_timer():

@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 import os
 import random
 import string
@@ -174,7 +175,7 @@ async def play_commnd(
                 ex_type = type(e).__name__
                 err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
                 print(e)
-                return await mystic.edit_text(e)
+                return await mystic.edit_text(err)
             return await mystic.delete()
         return
     elif video_telegram:
@@ -220,7 +221,7 @@ async def play_commnd(
                 ex_type = type(e).__name__
                 err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
                 print(e)
-                return await mystic.edit_text(e)
+                return await mystic.edit_text(err)
             return await mystic.delete()
         return
     elif url:
@@ -235,7 +236,7 @@ async def play_commnd(
                 except Exception as e:
                     print(e)
 
-                    os.system(f"kill -9 {os.getpid()} && bash start")
+                    return await mystic.edit_text(_["play_3"])
                 streamtype = "playlist"
                 plist_type = "yt"
                 if "&" in url:
@@ -246,52 +247,26 @@ async def play_commnd(
                 cap = _["play_10"]
             elif "https://youtu.be" in url:
                 videoid = url.split("/")[-1].split("?")[0]
-                details, track_id = await YouTube.track(
-                    f"https://www.youtube.com/watch?v={videoid}"
-                )
-                streamtype = "youtube"
-                img = details["thumb"]
-                cap = _["play_11"].format(
-                    details["title"],
-                    details["duration_min"],
-                )
-            elif "youtube.com/@" in url:
-                # Check if the URL is a YouTube channel link or user link
                 try:
-                    video_urls = fetch_channel_videos(url)
-                    for video_url in video_urls:
-                        # Add each video URL to the queue for playback
-                        details, track_id = await YouTube.track(video_url)
-                        streamtype = "playlist"
-                        img = details["thumb"]
-                        cap = _["play_10"].format(
-                            details["title"], details["duration_min"]
-                        )
-                        await queue_video_for_playback(
-                            video_url, details, track_id, streamtype, img, cap
-                        )
-
-                    await mystic.edit_text(
-                        "All videos from the channel have been added to the queue."
+                    details, track_id = await YouTube.track(
+                        f"https://www.youtube.com/watch?v={videoid}"
                     )
                 except Exception as e:
-                    print(e)  # Handle or log the error appropriately
-
-                    os.system(f"kill -9 {os.getpid()} && bash start")
-
+                    print(e)
+                    return await mystic.edit_text(_["play_3"])
+                streamtype = "youtube"
+                img = details["thumb"]
+                cap = _["play_10"].format(details["title"], details["duration_min"])
             else:
                 try:
                     details, track_id = await YouTube.track(url)
                 except Exception as e:
                     print(e)
 
-                    os.system(f"kill -9 {os.getpid()} && bash start")
+                    return await mystic.edit_text(_["play_3"])
                 streamtype = "youtube"
                 img = details["thumb"]
-                cap = _["play_11"].format(
-                    details["title"],
-                    details["duration_min"],
-                )
+                cap = _["play_10"].format(details["title"], details["duration_min"])
         elif await Spotify.valid(url):
             spotify = True
             if not config.SPOTIFY_CLIENT_ID and not config.SPOTIFY_CLIENT_SECRET:
@@ -303,7 +278,7 @@ async def play_commnd(
                     details, track_id = await Spotify.track(url)
                 except:
 
-                    os.system(f"kill -9 {os.getpid()} && bash start")
+                    return await mystic.edit_text(_["play_3"])
                 streamtype = "youtube"
                 img = details["thumb"]
                 cap = _["play_10"].format(details["title"], details["duration_min"])
@@ -312,7 +287,7 @@ async def play_commnd(
                     details, plist_id = await Spotify.playlist(url)
                 except Exception:
 
-                    os.system(f"kill -9 {os.getpid()} && bash start")
+                    return await mystic.edit_text(_["play_3"])
                 streamtype = "playlist"
                 plist_type = "spplay"
                 img = config.SPOTIFY_PLAYLIST_IMG_URL
@@ -322,7 +297,7 @@ async def play_commnd(
                     details, plist_id = await Spotify.album(url)
                 except:
 
-                    os.system(f"kill -9 {os.getpid()} && bash start")
+                    return await mystic.edit_text(_["play_3"])
                 streamtype = "playlist"
                 plist_type = "spalbum"
                 img = config.SPOTIFY_ALBUM_IMG_URL
@@ -332,11 +307,11 @@ async def play_commnd(
                     details, plist_id = await Spotify.artist(url)
                 except:
 
-                    os.system(f"kill -9 {os.getpid()} && bash start")
+                    return await mystic.edit_text(_["play_3"])
                 streamtype = "playlist"
                 plist_type = "spartist"
                 img = config.SPOTIFY_ARTIST_IMG_URL
-                cap = _["play_11"].format(message.from_user.first_name)
+                cap = _["play_11"].format(cuser.mention, message.from_user.mention)
             else:
                 return await mystic.edit_text(_["play_15"])
         elif await Apple.valid(url):
@@ -345,7 +320,7 @@ async def play_commnd(
                     details, track_id = await Apple.track(url)
                 except:
 
-                    os.system(f"kill -9 {os.getpid()} && bash start")
+                    return await mystic.edit_text(_["play_3"])
                 streamtype = "youtube"
                 img = details["thumb"]
                 cap = _["play_10"].format(details["title"], details["duration_min"])
@@ -355,20 +330,20 @@ async def play_commnd(
                     details, plist_id = await Apple.playlist(url)
                 except:
 
-                    os.system(f"kill -9 {os.getpid()} && bash start")
+                    return await mystic.edit_text(_["play_3"])
                 streamtype = "playlist"
                 plist_type = "apple"
                 cap = _["play_12"].format(cuser.mention, message.from_user.mention)
                 img = url
             else:
 
-                os.system(f"kill -9 {os.getpid()} && bash start")
+                return await mystic.edit_text(_["play_3"])
         elif await Resso.valid(url):
             try:
                 details, track_id = await Resso.track(url)
             except:
 
-                os.system(f"kill -9 {os.getpid()} && bash start")
+                return await mystic.edit_text(_["play_3"])
             streamtype = "youtube"
             img = details["thumb"]
             cap = _["play_10"].format(details["title"], details["duration_min"])
@@ -377,7 +352,7 @@ async def play_commnd(
                 details, track_path = await SoundCloud.download(url)
             except:
 
-                os.system(f"kill -9 {os.getpid()} && bash start")
+                return await mystic.edit_text(_["play_3"])
             duration_sec = details["duration_sec"]
             if duration_sec > config.DURATION_LIMIT:
                 return await mystic.edit_text(
@@ -403,7 +378,7 @@ async def play_commnd(
                 ex_type = type(e).__name__
                 err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
                 print(e)
-                return await mystic.edit_text(e)
+                return await mystic.edit_text(err)
             return await mystic.delete()
         else:
             try:
@@ -445,13 +420,13 @@ async def play_commnd(
                 ex_type = type(e).__name__
                 err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
                 print(e)
-                return await mystic.edit_text(e)
+                return await mystic.edit_text(err)
             if C_LOG_STATUS:
                 try:
                     await clone_bot_logs(client, message, bot_mention, clone_logger_id, "M3u8 or Index Link")
                 except Exception as e:
                     print(f"[ERROR] Failed to send logging enabled message: {e}")
-            return await clone_main_logs(client, message, streamtype)
+            return await clone_main_logs(client, message, "M3u8 or Index Link")
     else:
         if len(message.command) < 2:
             buttons = botplaylist_markup(_)
@@ -467,7 +442,7 @@ async def play_commnd(
             details, track_id = await YouTube.track(query)
         except:
 
-            os.system(f"kill -9 {os.getpid()} && bash start")
+            return await mystic.edit_text(_["play_3"])
         streamtype = "youtube"
     if str(playmode) == "Direct":
         if not plist_type:
@@ -509,7 +484,7 @@ async def play_commnd(
             ex_type = type(e).__name__
             err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
             print(e)
-            return await mystic.edit_text(e)
+            return await mystic.edit_text(err)
         await mystic.delete()
         if C_LOG_STATUS:
             try:
@@ -621,7 +596,7 @@ async def play_music(client: Client, CallbackQuery, _):
         details, track_id = await YouTube.track(vidid, True)
     except:
 
-        os.system(f"kill -9 {os.getpid()} && bash start")
+        return await mystic.edit_text(_["play_3"])
     if details["duration_min"]:
         duration_sec = time_to_seconds(details["duration_min"])
         if duration_sec > config.DURATION_LIMIT:
@@ -661,7 +636,7 @@ async def play_music(client: Client, CallbackQuery, _):
         ex_type = type(e).__name__
         err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
         print(e)
-        return await mystic.edit_text(e)
+        return await mystic.edit_text(err)
     return await mystic.delete()
 
 
@@ -722,31 +697,31 @@ async def play_playlists_command(client: Client, CallbackQuery, _):
             )
         except:
 
-            os.system(f"kill -9 {os.getpid()} && bash start")
+            return await mystic.edit_text(_["play_3"])
     if ptype == "spplay":
         try:
             result, spotify_id = await Spotify.playlist(videoid)
         except:
 
-            os.system(f"kill -9 {os.getpid()} && bash start")
+            return await mystic.edit_text(_["play_3"])
     if ptype == "spalbum":
         try:
             result, spotify_id = await Spotify.album(videoid)
         except:
 
-            os.system(f"kill -9 {os.getpid()} && bash start")
+            return await mystic.edit_text(_["play_3"])
     if ptype == "spartist":
         try:
             result, spotify_id = await Spotify.artist(videoid)
         except:
 
-            os.system(f"kill -9 {os.getpid()} && bash start")
+            return await mystic.edit_text(_["play_3"])
     if ptype == "apple":
         try:
             result, apple_id = await Apple.playlist(videoid, True)
         except:
 
-            os.system(f"kill -9 {os.getpid()} && bash start")
+            return await mystic.edit_text(_["play_3"])
     try:
         await stream(
             client,
@@ -766,7 +741,7 @@ async def play_playlists_command(client: Client, CallbackQuery, _):
         ex_type = type(e).__name__
         err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
         print(e)
-        return await mystic.edit_text(e)
+        return await mystic.edit_text(err)
     return await mystic.delete()
 
 
@@ -912,7 +887,7 @@ async def stream(
                     )
                 except:
 
-                    os.system(f"kill -9 {os.getpid()} && bash start")
+                    return await mystic.edit_text(_["play_3"])
                 await Axiom.join_call(
                     chat_id,
                     original_chat_id,
@@ -980,7 +955,7 @@ async def stream(
             )
         except:
 
-            os.system(f"kill -9 {os.getpid()} && bash start")
+            return await mystic.edit_text(_["play_3"])
         if await is_active_chat(chat_id):
             await put_queue(
                 chat_id,
@@ -1000,7 +975,7 @@ async def stream(
                 chat_id=original_chat_id,
                 text=_["queue_4"].format(position, title[:18], duration_min, user_name, f"https://t.me/{a.username}?start=info_{vidid}", user_id),
                 reply_markup=InlineKeyboardMarkup(button),
-                link_preview=False,
+                **NO_PREVIEW,
             )
         else:
             if not forceplay:
@@ -1064,7 +1039,7 @@ async def stream(
                 chat_id=original_chat_id,
                 text=_["queue_4"].format(position, title[:18], duration_min, user_name, C_SUPPORT_CHAT, user_id),
                 reply_markup=InlineKeyboardMarkup(button),
-                link_preview=False,
+                **NO_PREVIEW,
             )
         else:
             if not forceplay:
@@ -1117,7 +1092,7 @@ async def stream(
                 chat_id=original_chat_id,
                 text=_["queue_4"].format(position, title[:18], duration_min, user_name, f"https://t.me/{a.username}?start=info_{streamtype}", user_id),
                 reply_markup=InlineKeyboardMarkup(button),
-                link_preview=False,
+                **NO_PREVIEW,
             )
         else:
             if not forceplay:
@@ -1171,7 +1146,7 @@ async def stream(
                 chat_id=original_chat_id,
                 text=_["queue_4"].format(position, title[:18], duration_min, user_name, f"https://t.me/{a.username}?start=info_{vidid}", user_id),
                 reply_markup=InlineKeyboardMarkup(button),
-                link_preview=False,
+                **NO_PREVIEW,
             )
         else:
             if not forceplay:
