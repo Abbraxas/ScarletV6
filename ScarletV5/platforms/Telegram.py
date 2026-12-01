@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 import asyncio
 import os
 import time
@@ -27,7 +28,7 @@ class TeleAPI:
         for x in out:
             if j <= 2:
                 j += 1
-                await message.reply_text(x, link_preview=False)
+                await message.reply_text(x, **NO_PREVIEW)
         return True
 
     async def get_link(self, message):

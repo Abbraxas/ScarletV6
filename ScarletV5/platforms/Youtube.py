@@ -8,9 +8,9 @@ from pyrogram.types import Message
 from py_yt import VideosSearch, Playlist
 import aiohttp
 
-API_URL = os.environ.get("SHRUTI_API_URL", "https://api.shrutibots.in")
+API_URL = os.environ.get("SHRUTI_API_URL") or os.environ.get("API_URL") or "https://api.shrutibots.in"
 
-API_KEY = os.environ.get("SHRUTI_API_KEY", "ShrutiBots1kD86SQqrmgg33s2N4zN") ## Get This API KEY FROM TELEGRAM BOT USERNAME: @SHRUTIAPIBOT 
+API_KEY = os.environ.get("SHRUTI_API_KEY") or os.environ.get("API_KEY") or "ShrutiBots1kD86SQqrmgg33s2N4zN" ## Get This API KEY FROM TELEGRAM BOT USERNAME: @SHRUTIAPIBOT 
 
 DOWNLOAD_DIR = "downloads"
 
@@ -57,8 +57,75 @@ def time_to_seconds(time):
     return sum(int(x) * 60 ** i for i, x in enumerate(reversed(stringt.split(":"))))
 
 
+def _extract_id(link: str) -> str:
+    link = (link or "").strip()
+    if "v=" in link:
+        return link.split("v=")[-1].split("&")[0]
+    if "youtu.be/" in link:
+        return link.split("youtu.be/")[-1].split("?")[0].split("&")[0]
+    return link
+
+
+def _ytdlp_download_sync(video_id: str, is_audio: bool):
+    import glob
+
+    os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+    opts = {
+        "format": "bestaudio[ext=m4a]/bestaudio/best"
+        if is_audio
+        else "(bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a])/best[height<=720]/best",
+        "outtmpl": os.path.join(DOWNLOAD_DIR, "%(id)s.%(ext)s"),
+        "quiet": True,
+        "no_warnings": True,
+        "noplaylist": True,
+        "geo_bypass": True,
+        "retries": 3,
+    }
+    if not is_audio:
+        opts["merge_output_format"] = "mp4"
+    cookie = os.path.join("cookies", "cookies.txt")
+    try:
+        with open(cookie, encoding="utf8") as f:
+            if any(l.strip() and not l.startswith("#") for l in f):
+                opts["cookiefile"] = cookie
+    except OSError:
+        pass
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(
+            f"https://www.youtube.com/watch?v={video_id}", download=True
+        )
+        path = ydl.prepare_filename(info)
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        return path
+    for p in glob.glob(os.path.join(DOWNLOAD_DIR, f"{video_id}.*")):
+        if not p.endswith((".part", ".ytdl")) and os.path.getsize(p) > 0:
+            return p
+    return None
+
+
 async def _download_media(link: str, kind: str, timeout: int) -> str:
-    video_id = link.split("v=")[-1].split("&")[0] if "v=" in link else link
+    """Try the download API first, then fall back to yt-dlp."""
+    path = await _download_via_api(link, kind, timeout)
+    if path:
+        return path
+    video_id = _extract_id(link)
+    if not video_id or len(video_id) < 3:
+        return None
+    try:
+        loop = asyncio.get_running_loop()
+        return await asyncio.wait_for(
+            loop.run_in_executor(
+                None, _ytdlp_download_sync, video_id, kind == "audio"
+            ),
+            timeout=timeout,
+        )
+    except Exception as e:
+        print(f"[yt-dlp fallback failed] {e}")
+        return None
+
+
+async def _download_via_api(link: str, kind: str, timeout: int) -> str:
+    video_id = _extract_id(link)
     if not video_id or len(video_id) < 3:
         return None
 
@@ -196,7 +263,8 @@ class YouTubeAPI:
             thumbnail = result["thumbnails"][0]["url"].split("?")[0]
             vidid = result["id"]
             duration_sec = int(time_to_seconds(duration_min)) if duration_min else 0
-        return title, duration_min, duration_sec, thumbnail, vidid
+            return title, duration_min, duration_sec, thumbnail, vidid
+        raise ValueError("No YouTube result found")
 
     async def title(self, link: str, videoid: Union[bool, str] = None):
         if videoid:
@@ -270,14 +338,15 @@ class YouTubeAPI:
             vidid = result["id"]
             yturl = result["link"]
             thumbnail = result["thumbnails"][0]["url"].split("?")[0]
-        track_details = {
-            "title": title,
-            "link": yturl,
-            "vidid": vidid,
-            "duration_min": duration_min,
-            "thumb": thumbnail,
-        }
-        return track_details, vidid
+            track_details = {
+                "title": title,
+                "link": yturl,
+                "vidid": vidid,
+                "duration_min": duration_min,
+                "thumb": thumbnail,
+            }
+            return track_details, vidid
+        raise ValueError("No YouTube result found")
 
     async def formats(self, link: str, videoid: Union[bool, str] = None):
         if videoid:
