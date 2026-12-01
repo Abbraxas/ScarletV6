@@ -38,11 +38,11 @@ async def init():
     try:
         await Axiom.stream_call("https://te.legra.ph/file/29f784eb49d230ab62e9e.mp4")
     except NoActiveGroupCall:
-        LOGGER("ScarletV5").error(
-            "Please check the vc of logger gc is started or not?"
+        LOGGER("ScarletV5").warning(
+            "No active voice chat in the logger group. Bot will still start; "
+            "start a VC there if you want the assistant warm-up check."
         )
-        exit()
-    except:
+    except Exception:
         pass
     await Axiom.decorators()
     await restart_bots()
@@ -56,4 +56,9 @@ async def init():
 
 
 if __name__ == "__main__":
-    asyncio.get_event_loop().run_until_complete(init())
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+    loop.run_until_complete(init())
