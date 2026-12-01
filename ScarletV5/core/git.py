@@ -1,5 +1,8 @@
 import asyncio
+import os
 import shlex
+
+os.environ.setdefault("GIT_PYTHON_REFRESH", "quiet")
 from typing import Tuple
 
 from git import Repo

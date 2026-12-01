@@ -1,5 +1,6 @@
 import asyncio
 import os
+import shlex
 from datetime import datetime, timedelta
 from typing import Union
 
@@ -9,12 +10,19 @@ from pytgcalls import PyTgCalls
 from pytgcalls.exceptions import NoActiveGroupCall
 try:
     from pytgcalls.exceptions import AlreadyJoinedError
-except ImportError:
-    AlreadyJoinedError = Exception
+except ImportError:  # never matches, so the generic handler below is used
+
+    class AlreadyJoinedError(Exception):
+        pass
+
+
 try:
     from pytgcalls.exceptions import TelegramServerError
 except ImportError:
-    TelegramServerError = Exception
+
+    class TelegramServerError(Exception):
+        pass
+
 from pytgcalls.types import (
     Update,
     MediaStream,
@@ -40,6 +48,7 @@ from ScarletV5.utils.database import (
     set_loop,
 )
 from ScarletV5.utils.exceptions import AssistantErr
+from ScarletV5.utils.compat import NO_PREVIEW
 from ScarletV5.utils.formatters import check_duration, seconds_to_min, speed_converter
 from ScarletV5.utils.inline.play import stream_markup
 from ScarletV5.utils.stream.autoclear import auto_clean
@@ -76,6 +85,14 @@ class Call(PyTgCalls):
     async def resume_stream(self, chat_id: int):
         assistant = await group_assistant(self, chat_id)
         await assistant.resume(chat_id)
+
+    async def mute_stream(self, chat_id: int):
+        assistant = await group_assistant(self, chat_id)
+        await assistant.mute(chat_id)
+
+    async def unmute_stream(self, chat_id: int):
+        assistant = await group_assistant(self, chat_id)
+        await assistant.unmute(chat_id)
 
     async def stop_stream(self, chat_id: int):
         assistant = await group_assistant(self, chat_id)
@@ -115,16 +132,14 @@ class Call(PyTgCalls):
                     vs = 0.5
                 proc = await asyncio.create_subprocess_shell(
                     cmd=(
-                        "ffmpeg "
-                        "-i "
-                        f"{file_path} "
-                        "-filter:v "
-                        f"setpts={vs}*PTS "
-                        "-filter:a "
-                        f"atempo={speed} "
-                        f"{out}"
+                        "ffmpeg -y "
+                        f"-i {shlex.quote(str(file_path))} "
+                        f"-filter:v setpts={vs}*PTS "
+                        f"-filter:a atempo={speed} "
+                        f"{shlex.quote(str(out))}"
                     ),
                     stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.DEVNULL,
                     stderr=asyncio.subprocess.PIPE,
                 )
                 await proc.communicate()
@@ -241,12 +256,8 @@ class Call(PyTgCalls):
         if video:
             stream = MediaStream(link, AudioQuality.HIGH, VideoQuality.SD_480p)
         else:
-            # Line 239 se pehle ye add kar:
             if link is None:
-                print("ERROR: Stream link mil nahi rahi!")
-                return  # ya skip kar de
-            
-            # Phir ye existing line:
+                raise AssistantErr(_["play_14"])
             stream = MediaStream(link, AudioQuality.HIGH, video_flags=MediaStream.Flags.IGNORE)
         try:
             await assistant.play(chat_id, stream)
@@ -334,14 +345,19 @@ class Call(PyTgCalls):
                     )
                 from ScarletV5.utils.inline.play import telegram_markup
                 button = telegram_markup(_, chat_id)
-                run = await app.send_text(
+                run = await app.send_photo(
                     chat_id=original_chat_id,
-                    text=_["stream_1"].format(
+                    photo=(
+                        config.TELEGRAM_VIDEO_URL
+                        if str(streamtype) == "video"
+                        else config.TELEGRAM_AUDIO_URL
+                    ),
+                    caption=_["stream_1"].format(
                         f"https://t.me/{app.username}?start=info_{videoid}",
                         title[:23],
                         check[0]["dur"],
                         user,
-                        check[0]["user_id"],
+                        check[0].get("user_id", 0),
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
@@ -366,7 +382,7 @@ class Call(PyTgCalls):
                         )
                     except:
                         return await mystic.edit_text(
-                            _["call_6"], link_preview=False
+                            _["call_6"], **NO_PREVIEW
                         )
                 if video:
                     stream = MediaStream(file_path, AudioQuality.HIGH, VideoQuality.SD_480p)
@@ -382,14 +398,15 @@ class Call(PyTgCalls):
                 img = await get_thumb(videoid)
                 button = stream_markup(_, chat_id)
                 await mystic.delete()
-                run = await app.send_text(
+                run = await app.send_photo(
                     chat_id=original_chat_id,
-                    text=_["stream_1"].format(
+                    photo=img,
+                    caption=_["stream_1"].format(
                         f"https://t.me/{app.username}?start=info_{videoid}",
                         title[:23],
                         check[0]["dur"],
                         user,
-                        check[0]["user_id"],
+                        check[0].get("user_id", 0),
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
@@ -441,7 +458,11 @@ class Call(PyTgCalls):
                             else config.TELEGRAM_VIDEO_URL
                         ),
                         caption=_["stream_1"].format(
-                            config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
+                            config.SUPPORT_CHAT,
+                            title[:23],
+                            check[0]["dur"],
+                            user,
+                            check[0].get("user_id", 0),
                         ),
                         reply_markup=InlineKeyboardMarkup(button),
                     )
@@ -454,7 +475,11 @@ class Call(PyTgCalls):
                         chat_id=original_chat_id,
                         photo=config.SOUNCLOUD_IMG_URL,
                         caption=_["stream_1"].format(
-                            config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
+                            config.SUPPORT_CHAT,
+                            title[:23],
+                            check[0]["dur"],
+                            user,
+                            check[0].get("user_id", 0),
                         ),
                         reply_markup=InlineKeyboardMarkup(button),
                     )
@@ -490,9 +515,28 @@ class Call(PyTgCalls):
             await self.one.start()
 
     async def decorators(self):
+        try:
+            _status = ChatUpdate.Status
+            stop_flags = (
+                _status.KICKED | _status.LEFT_GROUP | _status.CLOSED_VOICE_CHAT
+            )
+        except Exception:
+            stop_flags = None
+        audio_type = getattr(getattr(StreamEnded, "Type", None), "AUDIO", None)
+
         @self.one.on_update()
         async def stream_update_handler(client: PyTgCalls, update: Update):
-            if isinstance(update, ChatUpdate):
-                await self.stop_stream(update.chat_id)
+            try:
+                if isinstance(update, StreamEnded):
+                    kind = getattr(update, "stream_type", None)
+                    # video streams fire an audio + a video "ended" event
+                    if audio_type is not None and kind is not None and kind != audio_type:
+                        return
+                    await self.change_stream(client, update.chat_id)
+                elif isinstance(update, ChatUpdate):
+                    if stop_flags is not None and (update.status & stop_flags):
+                        await self.stop_stream(update.chat_id)
+            except Exception as e:
+                LOGGER(__name__).error(f"Stream update handler error: {e}")
 
 Axiom = Call()
