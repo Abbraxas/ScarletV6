@@ -5,10 +5,17 @@ from pyrogram import filters
 
 load_dotenv()
 
-API_ID = int(getenv("API_ID"))
-API_HASH = getenv("API_HASH")
+def _required(name):
+    value = getenv(name)
+    if not value:
+        raise SystemExit(f"Missing required environment variable: {name} (see sample.env)")
+    return value
 
-BOT_TOKEN = getenv("BOT_TOKEN")
+
+API_ID = int(_required("API_ID"))
+API_HASH = _required("API_HASH")
+
+BOT_TOKEN = _required("BOT_TOKEN")
 BOT_ID = getenv("BOT_ID")
 
 OWNER_USERNAME = getenv("OWNER_USERNAME", "")
@@ -23,7 +30,7 @@ YT_API_KEY = getenv("YT_API_KEY" , 'ShrutiBotsxckVOidRaxdTu0C83Qgc')
 
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 17000))
 
-LOGGER_ID = int(getenv("LOGGER_ID"))
+LOGGER_ID = int(_required("LOGGER_ID"))
 LOG_GROUP_ID = LOGGER_ID
 CLONE_LOGGER = LOGGER_ID
 

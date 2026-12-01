@@ -1,7 +1,9 @@
-pyrofork
+# Telegram client: ONLY Kurigram (the code uses ButtonStyle / managed-bot APIs).
+# Do NOT add pyrofork / pyrotgfork / pykeyboard: they all install a conflicting `pyrogram` package.
+kurigram
+tgcrypto
+py-tgcalls>=2.2.0
 Brotli
-kurigram 
-pyrotgfork
 gTTS
 flask
 requests
@@ -18,21 +20,15 @@ motor
 numpy
 opencv-python-headless
 pytz
-pillow==12.0.0
+pillow>=11.0.0
 psutil
-py-tgcalls>=2.3.3
-pykeyboard
 python-dotenv
 pyyaml
-requests
 SafoneAPI
 speedtest-cli
 spotipy
-tgcrypto
 telegraph
 unidecode
-youtube-search
-youtube-search-python
 py-yt-search
-yt-dlp>=2024.10.0
+yt-dlp>=2025.1.1
 uvloop
