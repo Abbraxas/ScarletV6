@@ -1,6 +1,6 @@
 import random
 from typing import Union
-from pyrogram import filters, types
+from pyrogram import enums, filters, types
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, Message
 from ScarletV5 import app
 from ScarletV5.utils import help_pannel, second_page
@@ -131,7 +131,8 @@ async def help_pages(client, CallbackQuery, _):
 
 
 @app.on_callback_query(filters.regex('managebot123'))
-async def on_back_button(client, CallbackQuery):
+@languageCB
+async def on_back_button(client, CallbackQuery, _):
     callback_data = CallbackQuery.data.strip()
     cb = callback_data.split(None, 1)[1]
     keyboard = help_pannel(_, True)

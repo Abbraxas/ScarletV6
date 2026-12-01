@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 import time
 import random
 import asyncio
@@ -167,7 +168,7 @@ async def welcome(client, message: Message):
                             f"https://t.me/{app.username}?start=sudolist",
                             config.SUPPORT_CHAT,
                         ),
-                        link_preview=False,
+                        **NO_PREVIEW,
                     )
                     return await app.leave_chat(message.chat.id)
 
