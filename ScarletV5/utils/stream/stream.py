@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 import os
 from random import randint
 from typing import Union
@@ -169,7 +170,7 @@ async def stream(
                 chat_id=original_chat_id,
                 text=_["queue_4"].format(position, title[:50], duration_min, user_name, f"https://t.me/{app.username}?start=info_{vidid}", user_id),
                 reply_markup=InlineKeyboardMarkup(button),
-                link_preview=False,
+                **NO_PREVIEW,
             )
         else:
             if not forceplay:
@@ -230,9 +231,9 @@ async def stream(
             button = aq_markup(_, chat_id)
             await app.send_message(
                 chat_id=original_chat_id,
-                text=_["queue_4"].format(position, title[:50], duration_min, user_name, f"https://t.me/{app.username}?start=info_{vidid}", user_id),
+                text=_["queue_4"].format(position, title[:50], duration_min, user_name, config.SUPPORT_CHAT, user_id),
                 reply_markup=InlineKeyboardMarkup(button),
-                link_preview=False,
+                **NO_PREVIEW,
             )
         else:
             if not forceplay:
@@ -284,9 +285,9 @@ async def stream(
             button = aq_markup(_, chat_id)
             await app.send_message(
                 chat_id=original_chat_id,
-                text=_["queue_4"].format(position, title[:50], duration_min, user_name, f"https://t.me/{app.username}?start=info_{vidid}", user_id),
+                text=_["queue_4"].format(position, title[:50], duration_min, user_name, config.SUPPORT_CHAT, user_id),
                 reply_markup=InlineKeyboardMarkup(button),
-                link_preview=False,
+                **NO_PREVIEW,
             )
         else:
             if not forceplay:
@@ -341,7 +342,7 @@ async def stream(
                 chat_id=original_chat_id,
                 text=_["queue_4"].format(position, title[:50], duration_min, user_name, f"https://t.me/{app.username}?start=info_{vidid}", user_id),
                 reply_markup=InlineKeyboardMarkup(button),
-                link_preview=False,
+                **NO_PREVIEW,
             )
         else:
             if not forceplay:
@@ -405,7 +406,7 @@ async def stream(
             await mystic.edit_text(
                 text=_["queue_4"].format(position, title[:50], duration_min, user_name, f"https://t.me/{app.username}?start=info_{vidid}", user_id),
                 reply_markup=InlineKeyboardMarkup(button),
-                link_preview=False,
+                **NO_PREVIEW,
             )
         else:
             if not forceplay:
