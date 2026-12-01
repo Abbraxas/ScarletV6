@@ -1,7 +1,10 @@
 import socket
 import time
 
-import heroku3
+try:  # optional: only needed when deploying on Heroku
+    import heroku3
+except Exception:  # ImportError / missing 'six'
+    heroku3 = None
 from pyrogram import filters
 
 import config
@@ -65,7 +68,7 @@ async def sudo():
 
 def heroku():
     global HAPP
-    if is_heroku:
+    if heroku3 is not None:
         if config.HEROKU_API_KEY and config.HEROKU_APP_NAME:
             try:
                 Heroku = heroku3.from_key(config.HEROKU_API_KEY)
@@ -74,4 +77,4 @@ def heroku():
             except BaseException:
                 LOGGER(__name__).warning(
                     f"Plese fill heroku app anme and api key correctly..."
-)
+                )
