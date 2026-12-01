@@ -1,6 +1,6 @@
-from pykeyboard import InlineKeyboard
+import random
 from pyrogram import filters
-from pyrogram.types import InlineKeyboardButton, Message
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from ScarletV5 import app
 from ScarletV5.utils.database import get_lang, set_lang
@@ -18,28 +18,28 @@ def random_style():
 
 
 def lanuages_keyboard(_):
-    keyboard = InlineKeyboard(row_width=2)
-    keyboard.add(
-        *[
-            (
-                InlineKeyboardButton(
-                    text=languages_present[i],
-                    callback_data=f"languages:{i}",
-                    style=ButtonStyle.PRIMARY,
-                )
-            )
-            for i in languages_present
+    langs = [
+        InlineKeyboardButton(
+            text=languages_present[i],
+            callback_data=f"languages:{i}",
+            style=ButtonStyle.PRIMARY,
+        )
+        for i in languages_present
+    ]
+    rows = [langs[n : n + 2] for n in range(0, len(langs), 2)]
+    rows.append(
+        [
+            InlineKeyboardButton(
+                text=_["BACK_BUTTON"],
+                callback_data="Axiom_Back",
+                style=ButtonStyle.PRIMARY,
+            ),
+            InlineKeyboardButton(
+                text=_["CLOSE_BUTTON"], callback_data="close", style=ButtonStyle.DANGER
+            ),
         ]
     )
-    keyboard.row(
-        InlineKeyboardButton(
-            text=_["BACK_BUTTON"],
-            callback_data=f"Axiom_Back",
-            style=ButtonStyle.PRIMARY,
-        ),
-        InlineKeyboardButton(text=_["CLOSE_BUTTON"], callback_data=f"close", style=ButtonStyle.DANGER),
-    )
-    return keyboard
+    return InlineKeyboardMarkup(rows)
 
 
 @app.on_message(filters.command(["lang", "setlang", "language"]) & ~BANNED_USERS)

@@ -191,7 +191,7 @@ async def delete_cloned_bot(client, message, _):
                 return await message.reply_text(_["NOT_C_OWNER"].format(SUPPORT_CHAT))
 
             clonebotdb.delete_one({"_id": cloned_bot["_id"]})
-            CLONES.remove(cloned_bot["bot_id"])
+            CLONES.discard(cloned_bot["bot_id"])
 
             await message.reply_text(_["C_B_H_10"])
             await app.send_message(
@@ -217,7 +217,7 @@ async def restart_bots():
             bot_token = bot["token"]
 
             url = f"https://api.telegram.org/bot{bot_token}/getMe"
-            response = requests.get(url)
+            response = requests.get(url, timeout=15)
             if response.status_code != 200:
                 logging.error(f"Invalid or expired token for bot: {bot_token}")
                 clonebotdb.delete_one({"token": bot_token})
