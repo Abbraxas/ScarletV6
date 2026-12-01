@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 import asyncio
 import os
 import shutil
@@ -73,7 +74,7 @@ async def update_(client, message, _):
             f"<b>ᴀ ɴᴇᴡ ᴜᴩᴅᴀᴛᴇ ɪs ᴀᴠᴀɪʟᴀʙʟᴇ ғᴏʀ ᴛʜᴇ ʙᴏᴛ !</b>\n\n➣ ᴩᴜsʜɪɴɢ ᴜᴩᴅᴀᴛᴇs ɴᴏᴡ\n\n<u><b>ᴜᴩᴅᴀᴛᴇs :</b></u>\n\n<a href={url}>ᴄʜᴇᴄᴋ ᴜᴩᴅᴀᴛᴇs</a>"
         )
     else:
-        nrs = await response.edit(_final_updates_, link_preview=False)
+        nrs = await response.edit(_final_updates_, **NO_PREVIEW)
     os.system("git stash &> /dev/null && git pull")
 
     try:
