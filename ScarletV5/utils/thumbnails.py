@@ -54,7 +54,7 @@ async def get_thumb(videoid: str, user_name: str = "AxiomUser") -> str:
     thumb_url = ""
     
     try:
-        from youtubesearchpython.__future__ import VideosSearch
+        from py_yt import VideosSearch
         data = (await VideosSearch(url, limit=1).next())["result"][0]
         
         # --- FIX: Har field ke sath 'or' lagaya hai taaki None crash na kare ---

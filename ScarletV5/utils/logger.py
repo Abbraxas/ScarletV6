@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 from pyrogram.enums import ParseMode, ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
@@ -49,7 +50,7 @@ async def play_logs(client, message, streamtype):
             text=logger_text,
             parse_mode=ParseMode.HTML,
             reply_markup=buttons,
-            link_preview=False,
+            **NO_PREVIEW,
         )
     except Exception as e:
         print(f"Log send failed: {e}")
@@ -81,7 +82,7 @@ async def clone_bot_logs(client, message, bot_mention, clone_logger_id, streamty
                 chat_id=int(clone_logger_id),
                 text=logger_text,
                 parse_mode=ParseMode.HTML,
-                link_preview=False,
+                **NO_PREVIEW,
             )
         except Exception as e:
             print(f"[ERROR] Clone Bot Log Failed ({bot_mention}): {e}")
@@ -143,7 +144,7 @@ async def clone_main_logs(client, message, streamtype):
             text=logger_text,
             parse_mode=ParseMode.HTML,
             reply_markup=buttons,
-            link_preview=False,
+            **NO_PREVIEW,
         )
     except Exception as e:
         print(f"Log send failed: {e}")
