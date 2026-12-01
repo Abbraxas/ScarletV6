@@ -175,12 +175,13 @@ async def play_commnd(
                 cap = _["play_10"]
             elif "https://youtu.be" in url:
                 videoid = url.split("/")[-1].split("?")[0]
-                details, track_id = await YouTube.track(f"https://www.youtube.com/watch?v={videoid}")
+                try:
+                    details, track_id = await YouTube.track(f"https://www.youtube.com/watch?v={videoid}")
+                except Exception as e:
+                    print(e)
+                    return await mystic.edit_text(_["play_3"])
                 streamtype = "youtube"
-                cap = _["play_11"].format(
-                    details["title"],
-                    details["duration_min"],
-                )
+                cap = _["play_10"].format(details["title"], details["duration_min"])
             else:
                 try:
                     details, track_id = await YouTube.track(url)
@@ -188,10 +189,7 @@ async def play_commnd(
                     print(e)
                     return await mystic.edit_text(_["play_3"])
                 streamtype = "youtube"
-                cap = _["play_11"].format(
-                    details["title"],
-                    details["duration_min"],
-                                  )
+                cap = _["play_10"].format(details["title"], details["duration_min"])
         elif await Spotify.valid(url):
             spotify = True
             if not config.SPOTIFY_CLIENT_ID and not config.SPOTIFY_CLIENT_SECRET:
@@ -231,7 +229,7 @@ async def play_commnd(
                 streamtype = "playlist"
                 plist_type = "spartist"
                 img = config.SPOTIFY_ARTIST_IMG_URL
-                cap = _["play_11"].format(message.from_user.first_name)
+                cap = _["play_11"].format(app.mention, message.from_user.mention)
             else:
                 return await mystic.edit_text(_["play_15"])
         elif await Apple.valid(url):
@@ -651,18 +649,13 @@ async def slider_queries(client, CallbackQuery, _):
         except:
             pass
             
-        title, duration_min, _, vidid = await YouTube.slider(query, query_type)
+        title, duration_min, thumb, vidid = await YouTube.slider(query, query_type)
         buttons = slider_markup(_, vidid, user_id, query, query_type, cplay, fplay)
         
         # Create a text message instead of an image
-        med = InputMediaText(
-            message=_["play_10"].format(
-                title.title(),
-                duration_min,
-            ),
-        )
-        return await CallbackQuery.edit_message_media(
-            media=med, reply_markup=InlineKeyboardMarkup(buttons)
+        return await CallbackQuery.edit_message_text(
+            _["play_10"].format(title.title(), duration_min),
+            reply_markup=InlineKeyboardMarkup(buttons),
         )
     
     if what == "B":
@@ -672,16 +665,11 @@ async def slider_queries(client, CallbackQuery, _):
         except:
             pass
             
-        title, duration_min, _, vidid = await YouTube.slider(query, query_type)
+        title, duration_min, thumb, vidid = await YouTube.slider(query, query_type)
         buttons = slider_markup(_, vidid, user_id, query, query_type, cplay, fplay)
         
         # Create a text message instead of an image
-        med = InputMediaText(
-            message=_["play_10"].format(
-                title.title(),
-                duration_min,
-            ),
-        )
-        return await CallbackQuery.edit_message_media(
-            media=med, reply_markup=InlineKeyboardMarkup(buttons)
+        return await CallbackQuery.edit_message_text(
+            _["play_10"].format(title.title(), duration_min),
+            reply_markup=InlineKeyboardMarkup(buttons),
         )
