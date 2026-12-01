@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 import asyncio
 
 from pyrogram.enums import ChatMemberStatus, ButtonStyle
@@ -50,7 +51,7 @@ def PlayWrapper(command):
             if message.from_user.id not in SUDOERS:
                 return await message.reply_text(
                     text=f"{app.mention} ɪs ᴜɴᴅᴇʀ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ, ᴠɪsɪᴛ <a href={SUPPORT_CHAT}>sᴜᴘᴘᴏʀᴛ ᴄʜᴀᴛ</a> ғᴏʀ ᴋɴᴏᴡɪɴɢ ᴛʜᴇ ʀᴇᴀsᴏɴ.",
-                    link_preview=False,
+                    **NO_PREVIEW,
                 )
 
         try:
@@ -219,7 +220,7 @@ def CPlayWrapper(command):
             if message.from_user.id not in SUDOERS:
                 return await message.reply_text(
                     text=f"{i.mention} ɪs ᴜɴᴅᴇʀ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ, ᴠɪsɪᴛ <a href={SUPPORT_CHAT}>sᴜᴘᴘᴏʀᴛ ᴄʜᴀᴛ</a> ғᴏʀ ᴋɴᴏᴡɪɴɢ ᴛʜᴇ ʀᴇᴀsᴏɴ.",
-                    link_preview=False,
+                    **NO_PREVIEW,
                 )
 
         try:

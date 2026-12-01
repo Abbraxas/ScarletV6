@@ -1,3 +1,4 @@
+from ScarletV5.utils.compat import NO_PREVIEW
 from pyrogram.enums import ChatType, ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
@@ -26,7 +27,7 @@ def AdminRightsCheck(mystic):
             if message.from_user.id not in SUDOERS:
                 return await message.reply_text(
                     text=f"{app.mention} ɪs ᴜɴᴅᴇʀ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ, ᴠɪsɪᴛ <a href={SUPPORT_CHAT}>sᴜᴘᴘᴏʀᴛ ᴄʜᴀᴛ</a> ғᴏʀ ᴋɴᴏᴡɪɴɢ ᴛʜᴇ ʀᴇᴀsᴏɴ.",
-                    link_preview=False,
+                    **NO_PREVIEW,
                 )
 
         try:
@@ -123,7 +124,7 @@ def AdminActual(mystic):
             if message.from_user.id not in SUDOERS:
                 return await message.reply_text(
                     text=f"{app.mention} ɪs ᴜɴᴅᴇʀ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ, ᴠɪsɪᴛ <a href={SUPPORT_CHAT}>sᴜᴘᴘᴏʀᴛ ᴄʜᴀᴛ</a> ғᴏʀ ᴋɴᴏᴡɪɴɢ ᴛʜᴇ ʀᴇᴀsᴏɴ.",
-                    link_preview=False,
+                    **NO_PREVIEW,
                 )
 
         try:
