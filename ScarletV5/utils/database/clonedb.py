@@ -68,11 +68,11 @@ def get_cloned_support_channel(bot_id):
 
 async def get_cloned_support_chat(bot_id: int) -> str:
     bot_details = clonebotdb.find_one({"bot_id": bot_id})
-    return bot_details.get("support", "No support chat set.")
+    return (bot_details or {}).get("support", "No support chat set.")
 
 async def get_cloned_support_channel(bot_id: int) -> str:
     bot_details = clonebotdb.find_one({"bot_id": bot_id})
-    return bot_details.get("channel", "No channel set.")
+    return (bot_details or {}).get("channel", "No channel set.")
 
 
 async def has_user_cloned_any_bot(user_id: int) -> bool:
