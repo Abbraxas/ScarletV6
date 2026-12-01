@@ -82,6 +82,14 @@ admin_37 : "𝛅ᴜᴄᴄєssғᴜʟʟʏ ɢᴏᴛ <code>{0}</code> ᴜᴘᴠᴏ�
 admin_38 : "✧ Λᴅᴅєᴅ 1 ᴜᴘᴠᴏᴛє."
 admin_39 : "✧ 𝐑єϻᴏᴠєᴅ 1 ᴜᴘᴠᴏᴛє."
 admin_40 : "𝐔‌ᴘᴠᴏᴛєᴅ."
+admin_41 : "✧ Loop enabled for <code>{1}</code> times by : {0}."
+admin_42 : "✧ Nothing is playing, the queue is empty."
+admin_43 : "✧ Not enough tracks in queue to shuffle."
+admin_44 : "✧ Queue shuffled by {0}."
+admin_45 : "✧ Stream is already muted."
+admin_46 : "✧ Stream muted by {0}."
+admin_47 : "✧ Stream is not muted."
+admin_48 : "✧ Stream unmuted by {0}."
 
 start_1 : "{0} ιs ησᴡ 𝐎‌ηʟɪηє 𝐀‌ηᴅ 𝐎‌ᴘєꝛᴧᴛɪσηᴧʟ.\n\n<b>✫ 𝐔‌ᴘᴛɪϻє :</b> {1}"
 start_2 : "<blockquote><b>✦ Ꭲʜᴧηᴋ 𝐘‌συ {0}, 𝐅‌σꝛ 𝚺ηᴛєꝛɪηɢ 𝐈η 𝛅ᴄᴧꝛʟєᴛ 𝐑‌єᴧʟϻ.</b></blockquote>\n<blockquote expandable><b>➻ 𝐏‌ꝛєsєηᴛɪηɢ {1} — Λη 𝐈ϻϻєꝛsɪᴠє 𝛅σηɪᴄ 𝚺xᴘєꝛɪєηᴄє.\n➤ 𝐄‌ηɢɪηєєꝛєᴅ 𝐅‌σꝛ 𝐅‌ʟυɪᴅ 𝐕‌σɪᴄє 𝛅ᴛꝛєᴧϻɪηɢ Ληᴅ 𝐔‌ηɪηᴛєꝛꝛυᴘᴛєᴅ 𝐏‌ʟᴧʏʙᴧᴄᴋ.\n➤ 𝐑‌єᴘʟɪᴄᴧᴛє Ꭲʜє 𝚺ηᴛɪꝛє 𝚺ᴄσsʏsᴛєϻ 𝐈ηᴛσ 𝐘‌συꝛ 𝐎‌ᴡη 𝐈ᴅєηᴛɪᴛʏ 𝐖‌ɪᴛʜ 𝐉‌υsᴛ Λ 𝐅‌єᴡ Ꭲᴧᴘs.\n•── ⋅ ⋅ ⋅ ──────── ⋅ • ⋅ ──────── ⋅ ⋅ ⋅ ──• \n➤ 𝐎‌ᴘєη Ꭲʜє 𝐇‌єʟᴘ 𝐏‌ᴧηєʟ Ꭲσ 𝐔‌ηᴄσᴠєꝛ 𝚺ᴠєꝛʏ 𝐂‌ᴧᴘᴧʙɪʟɪᴛʏ.</b></blockquote>"
@@ -177,6 +185,7 @@ stream_1 : "<blockquote><b> ~┃┊ 𝛅ᴏɴɪᴄ 𝛅ᴇssɪᴏɴ 𝐈ɴɪᴛ�
 stream_2 : "✧ <b>𝛅ᴛᴧꝛᴛєᴅ sᴛꝛєᴧϻιηɢ •</b>\n<b>✧ sᴛꝛєᴧϻ ᴛʏᴘє •</b> ʟιᴠє sᴛꝛєᴧϻ [ᴜꝛʟ]\n<b>✧ ꝛєǫᴜєsᴛєᴅ ʙʏ •</b> {0}\n\n**"
 
 CLOSE_BUTTON  : "𝐂‌ʟσsє ⌫"
+CLOSEMENU_BUTTON : "Close Menu ⌫"
 BACK_BUTTON : "𝐁‌ᴧᴄᴋ ⟲"
 NEXT_PAGE: "ηєxᴛ >"
 BACK_PAGE: "< 𝐁‌ᴧᴄᴋ"
