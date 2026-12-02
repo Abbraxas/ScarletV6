@@ -20,7 +20,7 @@ def random_style():
         ButtonStyle.PRIMARY
     ])
     
-APP_LINK = f"https://t.me/newbot/vcscclonebot"
+APP_LINK = f"https://t.me/newbot/AR_MUSIC_69BOT"
 
 
 @Client.on_message(filters.command("clone"))
