@@ -73,10 +73,11 @@ class Call(PyTgCalls):
             api_hash=config.API_HASH,
             session_string=str(config.STRING1),
         )
-        self.one = PyTgCalls(
-            self.userbot1,
-            cache_duration=150,
-        )
+        try:
+            # older py-tgcalls 2.x accept cache_duration, newer ones removed it
+            self.one = PyTgCalls(self.userbot1, cache_duration=150)
+        except TypeError:
+            self.one = PyTgCalls(self.userbot1)
 
     async def pause_stream(self, chat_id: int):
         assistant = await group_assistant(self, chat_id)
