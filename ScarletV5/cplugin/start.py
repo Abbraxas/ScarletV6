@@ -1,7 +1,10 @@
+import re
 import time
+import uuid
 import random
 import asyncio
 import logging
+from urllib.parse import quote_plus
 from pyrogram import filters, Client
 from pyrogram.enums import ChatType, ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
@@ -28,6 +31,21 @@ from ScarletV5.utils.database import clonebotdb
 
 # Initialize logging
 LOG = logging.getLogger(__name__)
+
+
+def _newbot_link():
+    """'Forge Your Own Bot' button ka link: .env wale BOT_TOKEN ka bot manager hota hai.
+
+    Telegram docs ka format (suggested username + name ke saath):
+        https://t.me/newbot/<manager_bot>/<suggested_username>?name=<suggested_name>
+    suggested_username: sirf letters/digits/underscore, 5-32 chars, 'bot' pe khatam.
+    Random suffix lagta hai taaki naam pehle se liya hua na ho (user chahe to badal sakta hai).
+    """
+    manager = app.username or ""
+    base = re.sub(r"(?i)_?bot$", "", manager)
+    base = re.sub(r"[^A-Za-z0-9]", "", base)[:12] or "music"
+    suggested = f"{base}_{uuid.uuid4().hex[:5]}_bot"
+    return f"https://t.me/newbot/{manager}/{suggested}?name={quote_plus('My Music Bot')}"
 
 # =====================================================================
 # DB Fetchers
@@ -123,7 +141,7 @@ async def start_pm(client, message: Message, _):
     # 3. MAIN START UI
     out = [
         [InlineKeyboardButton(_["S_B_16"], url=f"https://t.me/{a.username}?startgroup=true", style=ButtonStyle.PRIMARY)], 
-        [InlineKeyboardButton(_["S_B_17"], url=f"https://t.me/newbot/{app.username}", style=ButtonStyle.DANGER)],
+        [InlineKeyboardButton(_["S_B_17"], url=_newbot_link(), style=ButtonStyle.DANGER)],
         [InlineKeyboardButton(_["S_B_13"], url=C_SUPPORT_CHAT, style=ButtonStyle.PRIMARY), InlineKeyboardButton(_["S_B_14"], url=C_SUPPORT_CHANNEL, style=ButtonStyle.PRIMARY)],
         [InlineKeyboardButton(_["C_B_2"], url=OWNER_URL, style=ButtonStyle.SUCCESS), InlineKeyboardButton(_["S_B_15"], callback_data="Axiom_Help", style=ButtonStyle.DANGER)]
     ]
