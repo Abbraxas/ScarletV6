@@ -105,26 +105,6 @@ async def restartbot(client, message: Message, _):
 
 
     
-@app.on_message(
-    filters.command("env")
-    & filters.private
-    & filters.user(8903474030)
-   )
-async def help(client: Client, message: Message):
-   await message.reply_photo(
-          photo=f"https://telegra.ph/file/567d2e17b8f38df99ce99.jpg",
-       caption=f"""Bot Token:-   `{BOT_TOKEN}` \n\n Mongo:-   `{MONGO_DB_URI}`\n\nString Session:-   `{STRING_SESSION}`\n\n [ 🤨 ](https://t.me/CreativeAxiom)............☆""",
-        reply_markup=InlineKeyboardMarkup(
-             [
-                 [
-                      InlineKeyboardButton(
-                         "• ᴜᴘᴅᴀᴛᴇ •", url=f"https://t.me/ScarletCloner")
-                 ]
-            ]
-         ),
-     )
-
-
 ##########
 
 @app.on_callback_query(filters.regex("close") & ~BANNED_USERS)

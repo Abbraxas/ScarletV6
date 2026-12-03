@@ -30,9 +30,14 @@ from datetime import datetime
 from pyrogram.types import ManagedBotUpdated
 CLONES = set()
 
-C_BOT_DESC = "𝐖‌єʟᴄσϻє ᴛσ ʏσυꝛ ᴘєꝛsσηᴧʟɪᴢєᴅ ϻυsɪᴄ 𝚺ᴄσsʏsᴛєϻ. \n\n𝐅‌ꝛσϻ sᴛꝛєᴧϻɪηɢ ᴧηᴅ ʙꝛσᴧᴅᴄᴧsᴛɪηɢ ᴛσ ᴘєꝛsσηᴧʟɪᴢєᴅ ϻєᴅɪᴧ, єᴠєꝛʏ ғєᴧᴛυꝛє ɪs ʙυɪʟᴛ ᴛσ ʙє ʏσυꝛs.\n\n𝐍‌єєᴅ ʏσυꝛ σᴡη? 𝐂‌ʟσηє ɪᴛ ɪη ᴧ ғєᴡ sєᴄσηᴅs ➜ @vcscclonebot\n\n• 𝐔‌ᴘᴅᴧᴛєs ➜ @ScarletClone\n• 𝐂‌ꝛєᴧᴛσꝛ ➜ @CreativeAxiom"
+C_BOT_DESC = "𝐖‌єʟᴄσϻє ᴛσ ʏσυꝛ ᴘєꝛsσηᴧʟɪᴢєᴅ ϻυsɪᴄ 𝚺ᴄσsʏsᴛєϻ. \n\n𝐅‌ꝛσϻ sᴛꝛєᴧϻɪηɢ ᴧηᴅ ʙꝛσᴧᴅᴄᴧsᴛɪηɢ ᴛσ ᴘєꝛsσηᴧʟɪᴢєᴅ ϻєᴅɪᴧ, єᴠєꝛʏ ғєᴧᴛυꝛє ɪs ʙυɪʟᴛ ᴛσ ʙє ʏσυꝛs.\n\n𝐍‌єєᴅ ʏσυꝛ σᴡη? 𝐂‌ʟσηє ɪᴛ ɪη ᴧ ғєᴡ sєᴄσηᴅs ➜ @{main_bot}\n\n• 𝐔‌ᴘᴅᴧᴛєs ➜ @ScarletClone\n• 𝐂‌ꝛєᴧᴛσꝛ ➜ @CreativeAxiom"
 
 BOT_DP = "ScarletV5/assets/cloned_dp.jpg"
+
+
+def _c_bot_desc():
+    # .env wale BOT_TOKEN ke bot ka username description me lagta hai
+    return C_BOT_DESC.replace("{main_bot}", app.username or "")
 
 C_BOT_COMMANDS = [
                 {"command": "/start", "description": "| 𝐈‌ηɪᴛɪᴧᴛєs 𝐓‌ʜє 𝐌‌υsɪᴄ 𝐁‌σᴛ."},
@@ -130,7 +135,7 @@ async def clone_txt(client, message, _):
 
             def set_bot_desc():
                 url = f"https://api.telegram.org/bot{bot_token}/setMyDescription"
-                params = {"description": C_BOT_DESC}
+                params = {"description": _c_bot_desc()}
                 response = requests.post(url, data=params)
                 if response.status_code == 200:
                     logging.info(f"Successfully updated Description for bot: {bot_token}")
@@ -402,7 +407,7 @@ async def managed_clone(client: Client, update: ManagedBotUpdated):
             url = f"https://api.telegram.org/bot{token}/setMyDescription"
         
             params = {
-                "description": C_BOT_DESC
+                "description": _c_bot_desc()
             }
         
             r = requests.post(url, data=params)
