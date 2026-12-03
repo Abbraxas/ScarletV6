@@ -20,7 +20,9 @@ def random_style():
         ButtonStyle.PRIMARY
     ])
     
-APP_LINK = f"https://t.me/newbot/AR_MUSIC_69BOT"
+def _app_link():
+    # .env wale BOT_TOKEN ke bot ka newbot (clone) link
+    return f"https://t.me/newbot/{app.username}"
 
 
 @Client.on_message(filters.command("clone"))
@@ -33,7 +35,7 @@ async def ping_clone(client: Client, message: Message, _):
         photo=random.choice(STREAMI_PICS), caption=_["NO_CLONE_MSG"],
         reply_markup=InlineKeyboardMarkup(
             [
-                [InlineKeyboardButton("𝐂‌ꝛєᴧᴛє ᴧ 𝐌‌υsɪᴄ 𝐁‌σᴛ 𝐍‌σᴡ", url=APP_LINK, style=random_style())]
+                [InlineKeyboardButton("𝐂‌ꝛєᴧᴛє ᴧ 𝐌‌υsɪᴄ 𝐁‌σᴛ 𝐍‌σᴡ", url=_app_link(), style=random_style())]
             ]
         )
     )
