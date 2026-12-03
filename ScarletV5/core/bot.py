@@ -3,6 +3,8 @@ from pyrogram.enums import ChatMemberStatus, ParseMode
 
 import config
 
+from strings import set_bot_username
+
 from ..logging import LOGGER
 
 
@@ -24,6 +26,10 @@ class Axiom(Client):
         self.name = self.me.first_name + " " + (self.me.last_name or "")
         self.username = self.me.username
         self.mention = self.me.mention
+
+        # .env wale BOT_TOKEN ka username: purane hardcoded clone-bot ki jagah
+        # help text / descriptions / clone messages me yahi dikhega.
+        set_bot_username(self.username)
 
         try:
             await self.send_message(
