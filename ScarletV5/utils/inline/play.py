@@ -92,7 +92,7 @@ def stream_markup_timer(_, chat_id, played, dur):
         [
             InlineKeyboardButton(text="ᴧᴅᴅ ϻєєʜ", url=f"https://t.me/{app.username}?startgroup=true", style=bar_style),
             InlineKeyboardButton(text="ᴄʟσsє", callback_data="close", style=ButtonStyle.DANGER),
-            InlineKeyboardButton(text="ηєᴡʙσᴛ", url=f"https://t.me/newbot/vcscclonebot", style=random_style()),
+            InlineKeyboardButton(text="ηєᴡʙσᴛ", url=f"https://t.me/newbot/{app.username}", style=random_style()),
         ]
     ]
     return buttons
@@ -358,7 +358,7 @@ def panel_markup_2(_, videoid, chat_id):
         [
             InlineKeyboardButton(
                 text=_["S_B_3"],
-                url=f"httpst.me/{app.username}?startgroup=true",
+                url=f"https://t.me/{app.username}?startgroup=true",
             ),
         ],
         [
@@ -400,7 +400,7 @@ def panel_markup_5(_, videoid, chat_id):
         [
             InlineKeyboardButton(
                 text=_["S_B_3"],
-                url=f"https:t.me/{app.username}?startgroup=true",
+                url=f"https://t.me/{app.username}?startgroup=true",
             ),
         ],
         [
