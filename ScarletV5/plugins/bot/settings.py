@@ -1,4 +1,7 @@
+import re
+import uuid
 import random
+from urllib.parse import quote_plus
 from pyrogram import filters
 from pyrogram.enums import ParseMode
 from pyrogram.enums import ChatType
@@ -104,23 +107,51 @@ async def settings_back_markup(client, CallbackQuery: CallbackQuery, _):
         )
 
 
+def _newbot_link():
+    """'Create Own Bot' ka link: .env wale BOT_TOKEN ka bot manager hota hai.
+
+    Telegram docs ka format:
+        https://t.me/newbot/<manager_bot>/<suggested_username>?name=<suggested_name>
+    suggested_username: letters/digits/underscore, 5-32 chars, 'bot' pe khatam.
+    """
+    manager = app.username or ""
+    base = re.sub(r"(?i)_?bot$", "", manager)
+    base = re.sub(r"[^A-Za-z0-9]", "", base)[:12] or "music"
+    suggested = f"{base}_{uuid.uuid4().hex[:5]}_bot"
+    return f"https://t.me/newbot/{manager}/{suggested}?name={quote_plus('My Music Bot')}"
+
+
 @app.on_callback_query(filters.regex("Axiom_Clone") & ~BANNED_USERS)
 @languageCB
 async def gib_repo(client, CallbackQuery, _):
-    await CallbackQuery.edit_message_media(
-        media=InputMediaVideo(
-            media="BAACAgUAAxkBAAOUakDtpfxlzkFab1Gz4hzwt5XUWYsAAr4iAALQqAlWYpS8FHEKNjseBA",
-            has_spoiler=True,
-            caption="**ϻᴧᴋє ʏᴏᴜꝛ ᴏᴡη ϻᴜsιᴄ ʙᴏᴛ ᴡᴧᴛᴄʜιηɢ ᴛʜє ᴠιᴅєᴏ ᴄᴧꝛєғᴜʟʟʏ.**"
-        ),
-        reply_markup=InlineKeyboardMarkup(
-            [
-                # 📢 CHANGE HERE: user_id is replaced by callback_data
-                [InlineKeyboardButton(text="ᴄʀᴇᴀᴛᴇ ᴏᴡɴ ʙᴏᴛ", callback_data="the_maanav_help", style=ButtonStyle.SUCCESS)],
-                [InlineKeyboardButton(text="𝐁‌ᴧᴄᴋ ⟲", callback_data="Axiom_Back", style=ButtonStyle.PRIMARY)]
-            ]
-        )
+    try:
+        await CallbackQuery.answer()
+    except Exception:
+        pass
+
+    # Pehle yahan ek hardcoded video file_id tha (kisi aur bot ka), jo is bot par
+    # chalta hi nahi tha -> button fail hota tha. Ab sirf caption + buttons edit hote hain.
+    caption = (
+        "<b>ϻᴧᴋє ʏᴏᴜꝛ ᴏᴡη ϻᴜsιᴄ ʙᴏᴛ ɪη ᴊᴜsᴛ ᴧ ғєᴡ sєᴄᴏηᴅs.</b>\n\n"
+        "<blockquote><b>ᴛᴧᴘ ᴄʀєᴧᴛє ᴏᴡη ʙᴏᴛ, ᴄʜᴏᴏsє ᴧ ηᴧϻє ᴧηᴅ ᴜsєꝛηᴧϻє, "
+        "ᴧηᴅ ʏᴏυꝛ ʙᴏᴛ ɪs ꝛєᴧᴅʏ.</b></blockquote>"
     )
+    keyboard = InlineKeyboardMarkup(
+        [
+            [InlineKeyboardButton(text="ᴄʀᴇᴀᴛᴇ ᴏᴡɴ ʙᴏᴛ", url=_newbot_link(), style=ButtonStyle.SUCCESS)],
+            [InlineKeyboardButton(text="ʜєʟᴘ", callback_data="the_maanav_help", style=ButtonStyle.PRIMARY)],
+            [InlineKeyboardButton(text="𝐁‌ᴧᴄᴋ ⟲", callback_data="Axiom_Back", style=ButtonStyle.DANGER)],
+        ]
+    )
+    try:
+        await CallbackQuery.edit_message_caption(
+            caption=caption,
+            reply_markup=keyboard,
+            parse_mode=ParseMode.HTML,
+        )
+    except MessageNotModified:
+        pass
+
 
 # ---------------------------------------------------
 # 🚀 NEW: the_maanav_help_callback (To display CLONE_HELP)
