@@ -1,3 +1,4 @@
+import os
 import re
 import uuid
 import random
@@ -15,6 +16,7 @@ from pyrogram.types import (
 )
 
 from ScarletV5 import app
+from ScarletV5.logging import LOGGER
 from ScarletV5.utils.database import (
     add_nonadmin_chat,
     get_authuser,
@@ -51,6 +53,17 @@ def random_style():
         ButtonStyle.DANGER,
         ButtonStyle.PRIMARY
     ])
+
+# ---------------------------------------------------
+# Clone page ki tutorial video
+# File ScarletV5/assets/clone_tutorial.mp4 me rakhni hai.
+# Pehli baar upload hone ke baad Telegram ka file_id yahin cache ho jata hai.
+# ---------------------------------------------------
+CLONE_VIDEO_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "assets", "clone_tutorial.mp4")
+)
+CLONE_VIDEO_WIDTH, CLONE_VIDEO_HEIGHT, CLONE_VIDEO_DURATION = 1280, 720, 39
+_clone_video_file_id = None
 
 # ---------------------------------------------------
 # Existing Callbacks (Unchanged)
@@ -96,10 +109,20 @@ async def settings_back_markup(client, CallbackQuery: CallbackQuery, _):
         await app.resolve_peer(OWNER_ID)
         OWNER = OWNER_ID
         buttons = private_panel(_)
-        return await CallbackQuery.edit_message_text(
-            _["start_2"].format(CallbackQuery.from_user.mention, app.mention),
-            reply_markup=InlineKeyboardMarkup(buttons),
-        )
+        text = _["start_2"].format(CallbackQuery.from_user.mention, app.mention)
+        markup = InlineKeyboardMarkup(buttons)
+        # Clone page par video lagi hoti hai -> Back par start wali image wapas lagao
+        if CallbackQuery.message.video:
+            try:
+                return await CallbackQuery.edit_message_media(
+                    media=InputMediaPhoto(random.choice(config.STREAMI_PICS), caption=text),
+                    reply_markup=markup,
+                )
+            except MessageNotModified:
+                return
+            except Exception as e:
+                LOGGER(__name__).warning(f"Start image wapas nahi lag payi: {e}")
+        return await CallbackQuery.edit_message_text(text, reply_markup=markup)
     else:
         buttons = setting_markup(_)
         return await CallbackQuery.edit_message_reply_markup(
@@ -124,13 +147,15 @@ def _newbot_link():
 @app.on_callback_query(filters.regex("Axiom_Clone") & ~BANNED_USERS)
 @languageCB
 async def gib_repo(client, CallbackQuery, _):
+    global _clone_video_file_id
+
+    # Pehli baar video upload hoti hai (kuch second lagte hain) -> chhota sa toast dikhao
+    first_upload = not _clone_video_file_id and not CallbackQuery.message.video
     try:
-        await CallbackQuery.answer()
+        await CallbackQuery.answer("ʟσᴧᴅɪηɢ ᴠɪᴅєσ..." if first_upload else None)
     except Exception:
         pass
 
-    # Pehle yahan ek hardcoded video file_id tha (kisi aur bot ka), jo is bot par
-    # chalta hi nahi tha -> button fail hota tha. Ab sirf caption + buttons edit hote hain.
     caption = (
         "<b>ϻᴧᴋє ʏᴏᴜꝛ ᴏᴡη ϻᴜsιᴄ ʙᴏᴛ ɪη ᴊᴜsᴛ ᴧ ғєᴡ sєᴄᴏηᴅs.</b>\n\n"
         "<blockquote><b>ᴛᴧᴘ ᴄʀєᴧᴛє ᴏᴡη ʙᴏᴛ, ᴄʜᴏᴏsє ᴧ ηᴧϻє ᴧηᴅ ᴜsєꝛηᴧϻє, "
@@ -143,11 +168,54 @@ async def gib_repo(client, CallbackQuery, _):
             [InlineKeyboardButton(text="𝐁‌ᴧᴄᴋ ⟲", callback_data="Axiom_Back", style=ButtonStyle.DANGER)],
         ]
     )
+
+    # Message me pehle se video hai (Help se Back dabaya) -> sirf caption + buttons badlo
+    if CallbackQuery.message.video:
+        try:
+            await CallbackQuery.edit_message_caption(
+                caption=caption, reply_markup=keyboard, parse_mode=ParseMode.HTML
+            )
+        except MessageNotModified:
+            pass
+        return
+
+    # Start wali image ki jagah video lagao (pehle cached file_id, phir local file)
+    sources = []
+    if _clone_video_file_id:
+        sources.append(_clone_video_file_id)
+    if os.path.isfile(CLONE_VIDEO_PATH):
+        sources.append(CLONE_VIDEO_PATH)
+    else:
+        LOGGER(__name__).warning(f"Clone video file nahi mili: {CLONE_VIDEO_PATH}")
+
+    for src in sources:
+        try:
+            msg = await CallbackQuery.edit_message_media(
+                media=InputMediaVideo(
+                    media=src,
+                    caption=caption,
+                    parse_mode=ParseMode.HTML,
+                    width=CLONE_VIDEO_WIDTH,
+                    height=CLONE_VIDEO_HEIGHT,
+                    duration=CLONE_VIDEO_DURATION,
+                    supports_streaming=True,
+                ),
+                reply_markup=keyboard,
+            )
+            if msg is not None and getattr(msg, "video", None):
+                _clone_video_file_id = msg.video.file_id
+            return
+        except MessageNotModified:
+            return
+        except Exception as e:
+            LOGGER(__name__).warning(f"Clone video lagane me error ({'file_id' if src == _clone_video_file_id else 'file'}): {e}")
+            if src == _clone_video_file_id:
+                _clone_video_file_id = None  # kharab cache hata do, ab local file se try hoga
+
+    # Video nahi lag payi to button phir bhi chale: sirf caption + buttons
     try:
         await CallbackQuery.edit_message_caption(
-            caption=caption,
-            reply_markup=keyboard,
-            parse_mode=ParseMode.HTML,
+            caption=caption, reply_markup=keyboard, parse_mode=ParseMode.HTML
         )
     except MessageNotModified:
         pass
