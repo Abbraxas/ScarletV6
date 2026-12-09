@@ -24,6 +24,7 @@ from config import BANNED_USERS, OWNER_ID, STREAMI_PICS, CMBOT, EFFECT_ID
 
 from ScarletV5.utils.decorators.language import LanguageStart
 from strings import get_string
+from ScarletV5.utils.pemoji import premiumize, ibtn
 from ScarletV5.utils.database.clonedb import get_owner_id_from_db, get_cloned_support_chat, get_cloned_support_channel
 from ScarletV5.cplugin.setinfo import get_logging_status, get_log_channel
 from ScarletV5.utils.database import add_served_user_clone, add_served_chat_clone
@@ -117,7 +118,7 @@ async def start_pm(client, message: Message, _):
         
             return await message.reply_photo(
                 photo=HELP_IMG_URL,
-                caption=_["help_1"].format(C_SUPPORT_CHAT),
+                caption=premiumize(_["help_1"].format(C_SUPPORT_CHAT)),
                 reply_markup=keyboard,
                 has_spoiler=True,
             )
@@ -140,10 +141,10 @@ async def start_pm(client, message: Message, _):
 
     # 3. MAIN START UI
     out = [
-        [InlineKeyboardButton(_["S_B_16"], url=f"https://t.me/{a.username}?startgroup=true", style=ButtonStyle.PRIMARY)], 
-        [InlineKeyboardButton(_["S_B_17"], url=_newbot_link(), style=ButtonStyle.DANGER)],
-        [InlineKeyboardButton(_["S_B_13"], url=C_SUPPORT_CHAT, style=ButtonStyle.PRIMARY), InlineKeyboardButton(_["S_B_14"], url=C_SUPPORT_CHANNEL, style=ButtonStyle.PRIMARY)],
-        [InlineKeyboardButton(_["C_B_2"], url=OWNER_URL, style=ButtonStyle.SUCCESS), InlineKeyboardButton(_["S_B_15"], callback_data="Axiom_Help", style=ButtonStyle.DANGER)]
+        [ibtn(_["S_B_16"], "❤️", url=f"https://t.me/{a.username}?startgroup=true", style=ButtonStyle.PRIMARY)], 
+        [ibtn(_["S_B_17"], "🔥", url=_newbot_link(), style=ButtonStyle.DANGER)],
+        [ibtn(_["S_B_13"], "💬", url=C_SUPPORT_CHAT, style=ButtonStyle.PRIMARY), ibtn(_["S_B_14"], "📢", url=C_SUPPORT_CHANNEL, style=ButtonStyle.PRIMARY)],
+        [ibtn(_["C_B_2"], "👑", url=OWNER_URL, style=ButtonStyle.SUCCESS), ibtn(_["S_B_15"], "✨", callback_data="Axiom_Help", style=ButtonStyle.DANGER)]
     ]
 
     start_video = get_start_video(bot_id)
@@ -155,6 +156,7 @@ async def start_pm(client, message: Message, _):
         message.from_user.mention, a.mention, app.name, f"https://t.me/{app.username}",
         app.name, f"https://t.me/{app.username}", C_SUPPORT_CHANNEL_USERNAME, C_SUPPORT_CHAT_USERNAME
     )
+    caption = premiumize(caption)
 
     if custom_button and custom_button.get("text"):
         out.insert(0, [InlineKeyboardButton(custom_button["text"], url=custom_button["url"], style=ButtonStyle.PRIMARY)])
@@ -184,10 +186,10 @@ async def start_gp(client, message: Message, _):
     C_SUPPORT_CHAT_USER = await get_cloned_support_chat(a.id)
     C_SUPPORT_CHAT = f"https://t.me/{C_SUPPORT_CHAT_USER}"
 
-    out = [[InlineKeyboardButton(_["S_B_1"], url=f"https://t.me/{a.username}?startgroup=true", style=ButtonStyle.PRIMARY),
-            InlineKeyboardButton(_["S_B_2"], url=C_SUPPORT_CHAT, style=ButtonStyle.PRIMARY)]]
+    out = [[ibtn(_["S_B_1"], "❤️", url=f"https://t.me/{a.username}?startgroup=true", style=ButtonStyle.PRIMARY),
+            ibtn(_["S_B_2"], "💬", url=C_SUPPORT_CHAT, style=ButtonStyle.PRIMARY)]]
     
-    caption = _["start_1"].format(a.mention, uptime)
+    caption = premiumize(_["start_1"].format(a.mention, uptime))
     start_video = get_start_video(a.id)
     start_img = get_start_image(a.id)
 
