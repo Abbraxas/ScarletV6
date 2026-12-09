@@ -11,6 +11,7 @@ from config import BANNED_USERS, START_IMG_URL, SUPPORT_CHAT
 from strings import get_string, helpers
 from ScarletV5.utils.stuffs.helper import Helper
 from pyrogram.enums import ButtonStyle
+from ScarletV5.utils.pemoji import premiumize, ibtn
 
 def random_style():
     return random.choice([
@@ -35,7 +36,7 @@ async def helper_private(
         _ = get_string(language)
         keyboard = help_pannel(_, True)
         await update.edit_message_text(
-            _["help_1"].format(SUPPORT_CHAT), reply_markup=keyboard
+            premiumize(_["help_1"].format(SUPPORT_CHAT)), reply_markup=keyboard
         )
     else:
         try:
@@ -47,7 +48,7 @@ async def helper_private(
         keyboard = help_pannel(_)
         await update.reply_photo(
             photo=START_IMG_URL,
-            caption=_["help_1"].format(SUPPORT_CHAT),
+            caption=premiumize(_["help_1"].format(SUPPORT_CHAT)),
             reply_markup=keyboard,
         )
 
@@ -60,8 +61,8 @@ async def help_com_group(client, message: Message, _):
     keyboard = InlineKeyboardMarkup(
         [
             [
-                InlineKeyboardButton(
-                    text=_["S_B_4"],
+                ibtn(
+                    text=_["S_B_4"], emoji="✨",
                     url=f"https://t.me/{bot.username}?start=help",
                     style=random_style(),
                 )

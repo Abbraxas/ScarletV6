@@ -24,6 +24,7 @@ from ScarletV5.utils.formatters import get_readable_time
 from ScarletV5.utils.inline import help_pannel, private_panel, start_panel
 from config import BANNED_USERS, STREAMI_PICS, CMBOT
 from strings import get_string
+from ScarletV5.utils.pemoji import premiumize
 
 # Telegram Message Effect IDs
 EFFECT_ID = [
@@ -64,7 +65,7 @@ async def start_pm(client, message: Message, _):
             keyboard = help_pannel(_)
             return await message.reply_photo(
                 random.choice(STREAMI_PICS),
-                caption=_["help_1"].format(config.SUPPORT_CHAT),
+                caption=premiumize(_["help_1"].format(config.SUPPORT_CHAT)),
                 reply_markup=keyboard,
             )
         if name[0:3] == "sud":
@@ -120,7 +121,7 @@ async def start_pm(client, message: Message, _):
         # This part requires Pyrofork >= 2.2.20
         await message.reply_photo(
             random.choice(STREAMI_PICS),  # Effect ID line enabled
-            caption=_["start_2"].format(message.from_user.mention, app.mention),
+            caption=premiumize(_["start_2"].format(message.from_user.mention, app.mention)),
             reply_markup=InlineKeyboardMarkup(out),
         )
         if await is_on_off(2):
@@ -140,7 +141,7 @@ async def start_gp(client, message: Message, _):
     uptime = int(time.time() - _boot_)
     await message.reply_photo(
         random.choice(STREAMI_PICS),
-        caption=_["start_1"].format(app.mention, get_readable_time(uptime)),
+        caption=premiumize(_["start_1"].format(app.mention, get_readable_time(uptime))),
         reply_markup=InlineKeyboardMarkup(out),
     )
     return await add_served_chat(message.chat.id)
@@ -174,12 +175,12 @@ async def welcome(client, message: Message):
 
                 out = start_panel(_)
                 await message.reply_text(
-                    text=_["start_3"].format(
+                    text=premiumize(_["start_3"].format(
                         message.from_user.mention,
                         app.mention,
                         message.chat.title,
                         app.mention,
-                    ),
+                    )),
                     reply_markup=InlineKeyboardMarkup(out),
                 )
                 await add_served_chat(message.chat.id)
