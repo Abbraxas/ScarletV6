@@ -53,6 +53,11 @@ class Axiom(Client):
                 "Please Promote your bot as an admin in your log group/channel."
             )
             exit()
+        try:
+            from ScarletV5.utils.pemoji import setup as _pemoji_setup
+            await _pemoji_setup(self)
+        except Exception as ex:
+            LOGGER(__name__).error(f"Premium emoji setup failed: {ex}")
         LOGGER(__name__).info(f"Music Bot Started as {self.name}")
 
     async def stop(self):
