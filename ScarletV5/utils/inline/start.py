@@ -4,6 +4,7 @@ from pyrogram.types import InlineKeyboardButton, Message
 import config
 from pyrogram.enums import ButtonStyle
 from ScarletV5 import app
+from ScarletV5.utils.pemoji import ibtn
 
 def random_style():
     return random.choice([
@@ -17,12 +18,12 @@ def random_style():
 def start_panel(_):
     buttons = [
         [
-            InlineKeyboardButton(
-                text=_["SO_B_1"], 
+            ibtn(
+                text=_["SO_B_1"], emoji="❤️", 
                 url=f"https://t.me/{app.username}?startgroup=true",
                 style=random_style(),
             ),
-            InlineKeyboardButton(text=_["S_B_2"], url=config.SUPPORT_CHAT, style=random_style()),
+            ibtn(text=_["S_B_2"], emoji="💬", url=config.SUPPORT_CHAT, style=random_style()),
         ],
     ]
     return buttons
@@ -31,22 +32,22 @@ def start_panel(_):
 def private_panel(_):
     buttons = [
         [
-            InlineKeyboardButton(
-                text=_["S_B_3"],
+            ibtn(
+                text=_["S_B_3"], emoji="❤️",
                 url=f"https://t.me/{app.username}?startgroup=true",
                 style=random_style(),
             )
         ],
         [
-            InlineKeyboardButton(text=_["S_B_4"], callback_data="Axiom_Help", style=random_style())
+            ibtn(text=_["S_B_4"], emoji="✨", callback_data="Axiom_Help", style=random_style())
         ],
         [
-            InlineKeyboardButton(text=_["S_B_5"], user_id=config.OWNER_ID, style=ButtonStyle.PRIMARY),
-            InlineKeyboardButton(text=_["S_B_12"], callback_data="Axiom_Clone", style=random_style()),
+            ibtn(text=_["S_B_5"], emoji="👑", user_id=config.OWNER_ID, style=ButtonStyle.PRIMARY),
+            ibtn(text=_["S_B_12"], emoji="🔥", callback_data="Axiom_Clone", style=random_style()),
         ],
         [
-            InlineKeyboardButton(text=_["S_B_10"], callback_data="Axiom_About", style=random_style()),
-            InlineKeyboardButton(text=_["S_B_6"], url=config.SUPPORT_CHANNEL, style=random_style()),
+            ibtn(text=_["S_B_10"], emoji="🌟", callback_data="Axiom_About", style=random_style()),
+            ibtn(text=_["S_B_6"], emoji="📢", url=config.SUPPORT_CHANNEL, style=random_style()),
         ]
     ]
     return buttons
@@ -56,16 +57,16 @@ def about_panel(_):
 
     buttons = [
         [
-            InlineKeyboardButton(text=_["S_B_5"], user_id=config.OWNER_ID, style=ButtonStyle.SUCCESS),
-            InlineKeyboardButton(text=_["S_B_11"], url=config.GITHUB, style=random_style()),
+            ibtn(text=_["S_B_5"], emoji="👑", user_id=config.OWNER_ID, style=ButtonStyle.SUCCESS),
+            ibtn(text=_["S_B_11"], emoji="💻", url=config.GITHUB, style=random_style()),
         ],
         [
-            InlineKeyboardButton(text=_["S_B_6"], url=config.SUPPORT_CHANNEL, style=random_style()),
-            InlineKeyboardButton(text=_["S_B_2"], url=config.SUPPORT_CHAT, style=random_style()),
+            ibtn(text=_["S_B_6"], emoji="📢", url=config.SUPPORT_CHANNEL, style=random_style()),
+            ibtn(text=_["S_B_2"], emoji="💬", url=config.SUPPORT_CHAT, style=random_style()),
         ],
         [
             # FIXED: Changed 'Axiom_Back' to 'Axiom_Help' to match other panels
-            InlineKeyboardButton(text=_["BACK_BUTTON"], callback_data="Axiom_Back", style=ButtonStyle.DANGER)
+            ibtn(text=_["BACK_BUTTON"], emoji="⬅️", callback_data="Axiom_Back", style=ButtonStyle.DANGER)
         ]
     ]
     return buttons
