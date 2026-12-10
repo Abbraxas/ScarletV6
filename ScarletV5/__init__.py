@@ -1,3 +1,4 @@
+from ScarletV5 import premium  # noqa: F401  (premium emoji patches)
 from ScarletV5.core.bot import Axiom
 from ScarletV5.core.dir import dirr
 from ScarletV5.core.git import git
