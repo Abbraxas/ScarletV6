@@ -13,6 +13,7 @@ import inspect
 import json
 import os
 import re
+import unicodedata
 
 from pyrogram import Client
 from pyrogram.parser import Parser
@@ -30,22 +31,23 @@ def _norm(emoji):
     return emoji.replace("\ufe0f", "")
 
 
-IDS = {_norm(k): int(v) for k, v in _data["emojis"].items()}
+IDS = {}
+for _pack in _data.values():  # pehla pack / pehla ID pehle
+    for _emoji, _ids in _pack.items():
+        IDS.setdefault(_norm(_emoji), int(_ids[0]))
 
-# Mnvprem repo ke buttons wale IDs (JSON ke unknown_emoji_ids se)
-SPECIAL = {
-    "close": ("❌", 5122933683820430249),
-    "add": ("➕", 5118454879039259395),
-    "support": ("💬", 5463298868387012237),
-    "back": ("🔙", 4904862405902730286),
-}
+# jo emoji pack me nahi: premium chalu ho to pack wala, warna yahi normal emoji
+ALIAS = {"🤖": "👾", "🎶": "🎵", "🎧": "🎼", "🎤": "🎸"}
+_PREMIUM = {**IDS, **{_norm(k): IDS[_norm(v)] for k, v in ALIAS.items()}}
+
+SPECIAL = {}
 
 # Text me sajawati symbols ko emoji banao
 DECOR_IN_TEXT = {"✧": "✨", "✦": "✨", "⊚": "🌟", "✯": "🌟", "✫": "🌟", "➻": "💫", "❖": "💫", "侖": "🎵"}
 
 # ---------------- TEXT ----------------
 _alternatives = "|".join(
-    "".join(re.escape(c) + "\ufe0f?" for c in k) for k in sorted(IDS, key=len, reverse=True)
+    "".join(re.escape(c) + "\ufe0f?" for c in k) for k in sorted(_PREMIUM, key=len, reverse=True)
 )
 _EMOJI_RX = re.compile(f"(?<!\u200d)(?:{_alternatives})(?!\ufe0f?\u200d)")
 _DECOR_RX = re.compile("|".join(DECOR_IN_TEXT))
@@ -56,9 +58,24 @@ _SKIP_RX = re.compile(
 )
 
 
+_SMALL = str.maketrans("ᴄʟᴏɴᴇєʌ", "cloneea")
+
+
+def _mark_clone(text):
+    """Jis line me clone likha ho, us par bot emoji."""
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        plain = unicodedata.normalize("NFKC", re.sub(r"<[^>]*>", "", line)).translate(_SMALL).lower()
+        if "clone" in plain and "🤖" not in line:
+            tags = re.match(r"(?:<(?!code|pre)[^>]+>|\*\*)*", line).group(0)
+            lines[i] = f"{tags}🤖 {line[len(tags):]}"
+    return "\n".join(lines)
+
+
 def premiumize(text, use_premium=True):
     if not text:
         return text
+    text = _mark_clone(text)
     parts = _SKIP_RX.split(text)
     count = 0
 
@@ -67,8 +84,9 @@ def premiumize(text, use_premium=True):
         if count >= MAX_PER_MESSAGE:
             return match.group(0)
         count += 1
-        emoji_id = IDS[_norm(match.group(0))]
-        return f'<emoji id="{emoji_id}">{match.group(0)}</emoji>'
+        found = _norm(match.group(0))
+        shown = ALIAS.get(found, match.group(0))
+        return f'<emoji id="{_PREMIUM[found]}">{shown}</emoji>'
 
     for i in range(0, len(parts), 2):  # sirf saada text wale hisse
         parts[i] = _DECOR_RX.sub(lambda m: DECOR_IN_TEXT[m.group(0)], parts[i])
@@ -91,52 +109,52 @@ def _use_premium(client):
 # ---------------- BUTTONS ----------------
 # (callback_data ka shuruaati hissa, emoji ya SPECIAL naam) - pehla match jeetta hai
 CALLBACK_RULES = [
-    ("close", "close"), ("forceclose", "close"), ("stop_downloading", "🚫"),
-    ("ADMIN Pause", "⏸"), ("pause_cb", "⏸"),
-    ("ADMIN Resume", "▶️"), ("resume_cb", "▶️"),
-    ("ADMIN Skip", "⏭"), ("skip_cb", "⏭"),
+    ("close", "❌"), ("forceclose", "❌"), ("stop_downloading", "🚫"),
+    ("ADMIN Pause", "🎵"), ("pause_cb", "🎵"),
+    ("ADMIN Resume", "🎼"), ("resume_cb", "🎼"),
+    ("ADMIN Skip", "🎸"), ("skip_cb", "🎸"),
     ("ADMIN Stop", "⏹"), ("end_cb", "⏹"),
-    ("ADMIN Replay", "🔁"), ("ADMIN Loop", "🔁"), ("ADMIN Shuffle", "🔀"),
-    ("ADMIN 1|", "⏪"), ("ADMIN 2|", "⏩"), ("ADMIN  UpVote", "👍"),
-    ("MainMarkup", "🌟"), ("Pages Back", "back"), ("Pages Forw", "⏭"),
-    ("PanelMarkup", "⚙"), ("SpeedUP", "🕤"),
-    ("MusicStream", "🎵"), ("AxiomPlaylists", "🎶"), ("LiveStream", "🎥"),
-    ("song_helper audio", "🎧"), ("song_helper video", "🎥"),
-    ("GetQueued", "📎"), ("queue_back_timer", "back"),
-    ("help_back", "back"), ("help_next", "⏫"), ("back_to_main", "back"),
-    ("settings_helper", "back"), ("stats_back", "back"), ("mbot_cb", "back"), ("Axiom_Back", "back"),
-    ("Axiom_Help", "✨"), ("the_maanav_help", "✨"), ("Axiom_Clone", "🛸"), ("Axiom_About", "🦋"),
-    ("help_callback clone_start", "🌈"), ("help_callback chelp", "🛸"), ("help_callback cloghelp", "📎"),
-    ("help_callback hb10", "⚡"), ("help_callback hb11", "🎵"), ("help_callback hb12", "🔀"),
-    ("help_callback hb13", "⏩"), ("help_callback hb14", "🎧"), ("help_callback hb15", "🚀"),
+    ("ADMIN Replay", "🎵"), ("ADMIN Loop", "🎵"), ("ADMIN Shuffle", "🎼"),
+    ("ADMIN 1|", "⏰"), ("ADMIN 2|", "⏰"), ("ADMIN  UpVote", "👍"),
+    ("MainMarkup", "🌟"), ("Pages Back", "🔝"), ("Pages Forw", "🎸"),
+    ("PanelMarkup", "⚙"), ("SpeedUP", "⏰"),
+    ("MusicStream", "🎵"), ("AxiomPlaylists", "🎵"), ("LiveStream", "🎥"),
+    ("song_helper audio", "🎼"), ("song_helper video", "🎥"),
+    ("GetQueued", "📌"), ("queue_back_timer", "🔝"),
+    ("help_back", "🔝"), ("help_next", "⏫"), ("back_to_main", "🔝"),
+    ("settings_helper", "🔝"), ("stats_back", "🔝"), ("mbot_cb", "🔝"), ("Axiom_Back", "🔝"),
+    ("Axiom_Help", "✨"), ("the_maanav_help", "✨"), ("Axiom_Clone", "🤖"), ("Axiom_About", "🦋"),
+    ("help_callback clone_start", "🌈"), ("help_callback chelp", "🤖"), ("help_callback cloghelp", "📌"),
+    ("help_callback hb10", "⚡"), ("help_callback hb11", "🎵"), ("help_callback hb12", "🎼"),
+    ("help_callback hb13", "⏰"), ("help_callback hb14", "🎼"), ("help_callback hb15", "✈️"),
     ("help_callback hb1", "⚙"), ("help_callback hb2", "🥷"), ("help_callback hb3", "🚨"),
-    ("help_callback hb4", "🚫"), ("help_callback hb5", "💀"), ("help_callback hb6", "📱"),
-    ("help_callback hb7", "🔥"), ("help_callback hb8", "🔁"), ("help_callback hb9", "📎"),
+    ("help_callback hb4", "🚫"), ("help_callback hb5", "💀"), ("help_callback hb6", "📞"),
+    ("help_callback hb7", "🔥"), ("help_callback hb8", "🎵"), ("help_callback hb9", "📌"),
     ("check_sudo_list", "🥷"), ("languages:", "🌈"), ("unban_assistant", "✅"),
-    ("AxiommousAdmin", "🚨"), ("runtime", "⏳"),
-    ("FERRARIUDTI M", "➖"), ("FERRARIUDTI A", "➕"),
+    ("AxiommousAdmin", "🚨"), ("runtime", "⏰"),
+    ("FERRARIUDTI M", "👎"), ("FERRARIUDTI A", "👍"),
 ]
 
 # strings/langs ke button keys
 KEY_RULES = {
-    "CLOSE_BUTTON": "close", "CLOSEMENU_BUTTON": "close", "BACK_BUTTON": "back", "BACK_PAGE": "back",
-    "NEXT_PAGE": "⏫", "S_B_1": "add", "SO_B_1": "add", "S_B_3": "add", "S_B_16": "add",
-    "S_B_2": "support", "S_B_9": "support", "S_B_13": "support", "S_B_4": "✨", "S_B_15": "✨",
-    "S_B_5": "👑", "C_B_2": "👑", "S_B_6": "🚨", "S_B_14": "🚨", "S_B_7": "📎", "S_B_8": "🎥",
-    "S_B_10": "🦋", "S_B_11": "🥷", "S_B_12": "🛸", "S_B_17": "🛸", "C_B_3": "🛸", "C_B_1": "🌟",
-    "P_B_1": "🎧", "P_B_2": "🎥", "P_B_3": "🔥", "P_B_4": "🕤",
+    "CLOSE_BUTTON": "❌", "CLOSEMENU_BUTTON": "❌", "BACK_BUTTON": "🔝", "BACK_PAGE": "🔝",
+    "NEXT_PAGE": "⏫", "S_B_1": "🆕", "SO_B_1": "🆕", "S_B_3": "🆕", "S_B_16": "🆕",
+    "S_B_2": "💬", "S_B_9": "💬", "S_B_13": "💬", "S_B_4": "✨", "S_B_15": "✨",
+    "S_B_5": "👑", "C_B_2": "👑", "S_B_6": "🚨", "S_B_14": "🚨", "S_B_7": "📌", "S_B_8": "🎥",
+    "S_B_10": "🦋", "S_B_11": "🥷", "S_B_12": "🤖", "S_B_17": "🤖", "C_B_3": "🤖", "C_B_1": "🌟",
+    "P_B_1": "🎼", "P_B_2": "🎥", "P_B_3": "🔥", "P_B_4": "⏰",
     "ST_B_1": "🥷", "ST_B_2": "🎵", "ST_B_3": "🌈", "ST_B_4": "👍", "ST_B_5": "✅", "ST_B_6": "🚫",
-    "ST_B_7": "🥷", "ST_B_8": "👑", "ST_B_9": "🌟", "ST_B_10": "🔍", "ST_B_11": "⚡",
-    "ST_B_12": "📎", "ST_B_13": "⚙", "ST_B_14": "🎶",
-    "SA_B_1": "📊", "SA_B_2": "⚙", "SA_B_3": "📊", "QU_B_1": "📎",
-    "SG_B_1": "✨", "SG_B_2": "🎧", "SG_B_3": "🎥",
+    "ST_B_7": "🥷", "ST_B_8": "👑", "ST_B_9": "🌟", "ST_B_10": "👁", "ST_B_11": "⚡",
+    "ST_B_12": "📌", "ST_B_13": "⚙", "ST_B_14": "🎵",
+    "SA_B_1": "📶", "SA_B_2": "⚙", "SA_B_3": "📶", "QU_B_1": "📌",
+    "SG_B_1": "✨", "SG_B_2": "🎼", "SG_B_3": "🎥",
 }
 
 _DECOR = "✯✧✫✦❖➜➻↬✰♫☊₊☏⎘⌫⟲↺↻☉๏▷◁▢\ufe0f\ufe0e "
 _CONTROL_RX = re.compile(r"^(?:II|‣‣I)(?=\s|$)|(?<=\s)(?:II|‣‣I)$")
 _LEADING_RX = re.compile(
     "^((?:[\U0001F1E6-\U0001F1FF]{2})|"
-    "(?:[\U0001F000-\U0001FAFF\u23E9-\u23FA\u2705\u274C\u2795\u2796\u26A1\u26A0\u2699\u2728\u2744\u2764]"
+    "(?:[\U0001F000-\U0001FAFF\u23E9-\u23FA\u2705\u274C\u2795\u2796\u26A1\u26A0\u2699\u2728\u2744\u2764\u2B50\u2B55\u26D4\u2753]"
     "\ufe0f?(?:\u200d[^\\s]\ufe0f?)*))\\s*"
 )
 _labels = None
@@ -175,25 +193,27 @@ def _pick(button, text):
     if not choice:
         choice = next((value for prefix, value in CALLBACK_RULES if data.startswith(prefix)), None)
     if not choice and data.startswith("slider"):
-        choice = "⏪" if data.startswith("slider B") else "⏩"
+        choice = "⏰"
     if not choice and button.url:
         url = button.url
         if "startgroup" in url:
-            choice = "add"
+            choice = "🆕"
         elif "newbot" in url:
-            choice = "🛸"
+            choice = "🤖"
         elif "youtu" in url:
             choice = "🎥"
         elif "t.me/" in url:
-            choice = "support"
+            choice = "💬"
         else:
-            choice = "📎"
+            choice = "📌"
     if not choice and button.user_id:
         choice = "👑"
     choice = choice or "✨"
 
     emoji, special_id = SPECIAL.get(choice, (choice, None))
-    return emoji, special_id, _clean(text)
+    # player controls ke symbols (II, ▷, ‣‣I) rehne do
+    control = data.startswith("ADMIN") or data in ("pause_cb", "resume_cb", "skip_cb", "end_cb")
+    return emoji, special_id, text if control else _clean(text)
 
 
 def decorate(button, use_premium=True):
@@ -204,7 +224,7 @@ def decorate(button, use_premium=True):
     if not picked:
         return button
     emoji, special_id, label = picked
-    emoji_id = special_id or IDS.get(_norm(emoji))
+    emoji_id = special_id or _PREMIUM.get(_norm(emoji))
     new = copy.copy(button)
     if use_premium and emoji_id and label:
         new.text, new.icon_custom_emoji_id = label, emoji_id
