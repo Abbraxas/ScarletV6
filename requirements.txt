@@ -15,7 +15,7 @@ ffmpeg-python
 gitpython
 hachoir
 heroku3
-six
+six==1.17.0
 httpx==0.27.2
 motor
 numpy
