@@ -1,18 +1,20 @@
+FROM python:3.11-slim-trixie
 
-FROM nikolaik/python-nodejs:python3.10-nodejs19
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
-RUN sed -i 's|http://deb.debian.org/debian|http://archive.debian.org/debian|g' /etc/apt/sources.list && \
-    sed -i '/security.debian.org/d' /etc/apt/sources.list && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg aria2 && \
-    apt-get clean && \
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ffmpeg aria2 git curl gcc libc6-dev && \
     rm -rf /var/lib/apt/lists/*
 
-COPY . /app/
 WORKDIR /app/
 
-RUN python -m pip install --no-cache-dir --upgrade pip
+COPY requirements.txt .
 
-RUN pip3 install --no-cache-dir --upgrade -r requirements.txt six
+RUN pip3 install --upgrade pip && \
+    pip3 install --upgrade -r requirements.txt
 
-CMD bash start
+COPY . .
+
+CMD ["bash", "start"]
