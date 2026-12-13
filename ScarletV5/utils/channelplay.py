@@ -1,4 +1,3 @@
-from ScarletV5 import app
 from ScarletV5.utils.database import get_cmode
 
 
@@ -11,7 +10,7 @@ async def get_channeplayCB(_, command, CallbackQuery):
             except:
                 return
         try:
-            channel = (await app.get_chat(chat_id)).title
+            channel = (await CallbackQuery._client.get_chat(chat_id)).title
         except:
             try:
                 return await CallbackQuery.answer(_["cplay_4"], show_alert=True)

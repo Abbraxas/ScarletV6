@@ -144,6 +144,53 @@ def _newbot_link():
     return f"https://t.me/newbot/{manager}/{suggested}?name={quote_plus('My Music Bot')}"
 
 
+CLONE_CAPTION = (
+    "<b>ϻᴧᴋє ʏᴏᴜꝛ ᴏᴡη ϻᴜsιᴄ ʙᴏᴛ ɪη ᴊᴜsᴛ ᴧ ғєᴡ sєᴄᴏηᴅs.</b>\n\n"
+    "<blockquote><b>ᴛᴧᴘ ᴄʀєᴧᴛє ᴏᴡη ʙᴏᴛ, ᴄʜᴏᴏsє ᴧ ηᴧϻє ᴧηᴅ ᴜsєꝛηᴧϻє, "
+    "ᴧηᴅ ʏᴏυꝛ ʙᴏᴛ ɪs ꝛєᴧᴅʏ.</b></blockquote>"
+)
+
+
+def clone_keyboard():
+    return InlineKeyboardMarkup(
+        [
+            [InlineKeyboardButton(text="ᴄʀᴇᴀᴛᴇ ᴏᴡɴ ʙᴏᴛ", url=_newbot_link(), style=ButtonStyle.SUCCESS)],
+            [InlineKeyboardButton(text="ʜєʟᴘ", callback_data="the_maanav_help", style=ButtonStyle.PRIMARY)],
+            [InlineKeyboardButton(text="𝐁‌ᴧᴄᴋ ⟲", callback_data="Axiom_Back", style=ButtonStyle.DANGER)],
+        ]
+    )
+
+
+async def send_clone_page(message: Message):
+    """/start clone (clone bot se redirect): video + caption + buttons naye message me."""
+    global _clone_video_file_id
+    sources = [_clone_video_file_id] if _clone_video_file_id else []
+    if os.path.isfile(CLONE_VIDEO_PATH):
+        sources.append(CLONE_VIDEO_PATH)
+    for src in sources:
+        try:
+            msg = await message.reply_video(
+                src,
+                caption=CLONE_CAPTION,
+                parse_mode=ParseMode.HTML,
+                width=CLONE_VIDEO_WIDTH,
+                height=CLONE_VIDEO_HEIGHT,
+                duration=CLONE_VIDEO_DURATION,
+                supports_streaming=True,
+                reply_markup=clone_keyboard(),
+            )
+            if getattr(msg, "video", None):
+                _clone_video_file_id = msg.video.file_id
+            return
+        except Exception as e:
+            LOGGER(__name__).warning(f"Clone video bhejne me error: {e}")
+            if src == _clone_video_file_id:
+                _clone_video_file_id = None
+    await message.reply_text(
+        CLONE_CAPTION, parse_mode=ParseMode.HTML, reply_markup=clone_keyboard()
+    )
+
+
 @app.on_callback_query(filters.regex("Axiom_Clone") & ~BANNED_USERS)
 @languageCB
 async def gib_repo(client, CallbackQuery, _):
@@ -156,18 +203,8 @@ async def gib_repo(client, CallbackQuery, _):
     except Exception:
         pass
 
-    caption = (
-        "<b>ϻᴧᴋє ʏᴏᴜꝛ ᴏᴡη ϻᴜsιᴄ ʙᴏᴛ ɪη ᴊᴜsᴛ ᴧ ғєᴡ sєᴄᴏηᴅs.</b>\n\n"
-        "<blockquote><b>ᴛᴧᴘ ᴄʀєᴧᴛє ᴏᴡη ʙᴏᴛ, ᴄʜᴏᴏsє ᴧ ηᴧϻє ᴧηᴅ ᴜsєꝛηᴧϻє, "
-        "ᴧηᴅ ʏᴏυꝛ ʙᴏᴛ ɪs ꝛєᴧᴅʏ.</b></blockquote>"
-    )
-    keyboard = InlineKeyboardMarkup(
-        [
-            [InlineKeyboardButton(text="ᴄʀᴇᴀᴛᴇ ᴏᴡɴ ʙᴏᴛ", url=_newbot_link(), style=ButtonStyle.SUCCESS)],
-            [InlineKeyboardButton(text="ʜєʟᴘ", callback_data="the_maanav_help", style=ButtonStyle.PRIMARY)],
-            [InlineKeyboardButton(text="𝐁‌ᴧᴄᴋ ⟲", callback_data="Axiom_Back", style=ButtonStyle.DANGER)],
-        ]
-    )
+    caption = CLONE_CAPTION
+    keyboard = clone_keyboard()
 
     # Message me pehle se video hai (Help se Back dabaya) -> sirf caption + buttons badlo
     if CallbackQuery.message.video:

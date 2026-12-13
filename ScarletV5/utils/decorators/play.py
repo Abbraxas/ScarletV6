@@ -24,6 +24,8 @@ from ScarletV5.utils.database import (
 from ScarletV5.utils.inline import botplaylist_markup
 from config import PLAYLIST_IMG_URL, SUPPORT_CHAT, adminlist
 from strings import get_string
+from ScarletV5.utils.admin_cache import get_admins
+from ScarletV5.utils.botmap import chat_bots
 
 links = {}
 clinks = {}
@@ -31,6 +33,7 @@ clinks = {}
 
 def PlayWrapper(command):
     async def wrapper(client, message):
+        chat_bots[message.chat.id] = client
         language = await get_lang(message.chat.id)
         _ = get_string(language)
         if message.sender_chat:
@@ -96,7 +99,7 @@ def PlayWrapper(command):
         playty = await get_playtype(message.chat.id)
         if playty != "Everyone":
             if message.from_user.id not in SUDOERS:
-                admins = adminlist.get(message.chat.id)
+                admins = await get_admins(client, message.chat.id)
                 if not admins:
                     return await message.reply_text(_["admin_13"])
                 else:
@@ -162,7 +165,7 @@ def PlayWrapper(command):
                     await userbot.join_chat(invitelink)
                 except InviteRequestSent:
                     try:
-                        await app.apAxiomve_chat_join_request(chat_id, userbot.id)
+                        await app.approve_chat_join_request(chat_id, userbot.id)
                     except Exception as e:
                         return await message.reply_text(
                             _["call_3"].format(app.mention, type(e).__name__)
@@ -200,6 +203,7 @@ def PlayWrapper(command):
 def CPlayWrapper(command):
     async def wrapper(client, message):
         i = await client.get_me()
+        chat_bots[message.chat.id] = client
         language = await get_lang(message.chat.id)
         _ = get_string(language)
         if message.sender_chat:
@@ -265,7 +269,7 @@ def CPlayWrapper(command):
         playty = await get_playtype(message.chat.id)
         if playty != "Everyone":
             if message.from_user.id not in SUDOERS:
-                admins = adminlist.get(message.chat.id)
+                admins = await get_admins(client, message.chat.id)
                 if not admins:
                     return await message.reply_text(_["admin_13"])
                 else:
@@ -289,14 +293,14 @@ def CPlayWrapper(command):
             userbot = await get_assistant(chat_id)
             try:
                 try:
-                    get = await client.get_chat_member(chat_id, userbot.username)
+                    get = await client.get_chat_member(chat_id, userbot.username or userbot.id)
                 except ChatAdminRequired:
-                    await message.reply_text(_["call_1"])
+                    return await message.reply_text(_["call_1"])
                 if (
                     get.status == ChatMemberStatus.BANNED
                     or get.status == ChatMemberStatus.RESTRICTED
                 ):
-                    await message.reply_text(
+                    return await message.reply_text(
                         _["call_2"].format(
                             i.mention, userbot.id, userbot.name, userbot.username
                         )
@@ -315,9 +319,9 @@ def CPlayWrapper(command):
                         try:
                             invitelink = await client.export_chat_invite_link(chat_id)
                         except ChatAdminRequired:
-                            await message.reply_text(_["call_1"])
+                            return await message.reply_text(_["call_1"])
                         except Exception as e:
-                            await message.reply_text(
+                            return await message.reply_text(
                                 _["call_3"].format(i.mention, type(e).__name__)
                             )
 
@@ -331,9 +335,9 @@ def CPlayWrapper(command):
                     await userbot.join_chat(invitelink)
                 except InviteRequestSent:
                     try:
-                        await client.apAxiomve_chat_join_request(chat_id, userbot.id)
+                        await client.approve_chat_join_request(chat_id, userbot.id)
                     except Exception as e:
-                        await message.reply_text(
+                        return await message.reply_text(
                             _["call_3"].format(i.mention, type(e).__name__)
                         )
                     await asyncio.sleep(3)
@@ -341,7 +345,7 @@ def CPlayWrapper(command):
                 except UserAlreadyParticipant:
                     pass
                 except Exception as e:
-                    await message.reply_text(
+                    return await message.reply_text(
                         _["call_3"].format(i.mention, type(e).__name__)
                     )
 

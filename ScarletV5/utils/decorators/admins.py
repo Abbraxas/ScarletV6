@@ -18,6 +18,7 @@ from config import SUPPORT_CHAT, adminlist, confirmer
 from strings import get_string
 
 from ..formatters import int_to_alpha
+from ScarletV5.utils.admin_cache import get_admins
 
 # Zeo
 
@@ -58,7 +59,7 @@ def AdminRightsCheck(mystic):
             if chat_id is None:
                 return await message.reply_text(_["setting_7"])
             try:
-                await app.get_chat(chat_id)
+                await client.get_chat(chat_id)
             except:
                 return await message.reply_text(_["cplay_4"])
         else:
@@ -68,7 +69,7 @@ def AdminRightsCheck(mystic):
         is_non_admin = await is_nonadmin_chat(message.chat.id)
         if not is_non_admin:
             if message.from_user.id not in SUDOERS:
-                admins = adminlist.get(message.chat.id)
+                admins = await get_admins(client, message.chat.id)
                 if not admins:
                     return await message.reply_text(_["admin_13"])
                 else:
@@ -153,7 +154,7 @@ def AdminActual(mystic):
         if message.from_user.id not in SUDOERS:
             try:
                 member = (
-                    await app.get_chat_member(message.chat.id, message.from_user.id)
+                    await client.get_chat_member(message.chat.id, message.from_user.id)
                 ).privileges
             except:
                 return
@@ -183,7 +184,7 @@ def ActualAdminCB(mystic):
         if not is_non_admin:
             try:
                 a = (
-                    await app.get_chat_member(
+                    await client.get_chat_member(
                         CallbackQuery.message.chat.id,
                         CallbackQuery.from_user.id,
                     )

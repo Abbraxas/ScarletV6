@@ -21,8 +21,8 @@ def random_style():
     ])
     
 def _app_link():
-    # .env wale BOT_TOKEN ke bot ka newbot (clone) link
-    return f"https://t.me/newbot/{app.username}"
+    # main bot ke clone page (video + button) par bhejo
+    return f"https://t.me/{app.username}?start=clone"
 
 
 @Client.on_message(filters.command("clone"))

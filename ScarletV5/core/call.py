@@ -58,6 +58,8 @@ from ScarletV5.utils.thumbnails import get_thumb
 autoend = {}
 counter = {}
 
+from ScarletV5.utils.botmap import chat_bots
+
 
 async def _clear_(chat_id):
     db[chat_id] = []
@@ -316,6 +318,7 @@ class Call(PyTgCalls):
             title = (check[0]["title"]).title()
             user = check[0]["by"]
             original_chat_id = check[0]["chat_id"]
+            bot = chat_bots.get(original_chat_id, app)
             streamtype = check[0]["streamtype"]
             videoid = check[0]["vidid"]
             db[chat_id][0]["played"] = 0
@@ -329,7 +332,7 @@ class Call(PyTgCalls):
             if "live_" in queued:
                 n, link = await YouTube.video(videoid, True)
                 if n == 0:
-                    return await app.send_message(
+                    return await bot.send_message(
                         original_chat_id,
                         text=_["call_6"],
                     )
@@ -340,13 +343,13 @@ class Call(PyTgCalls):
                 try:
                     await client.play(chat_id, stream)
                 except Exception:
-                    return await app.send_message(
+                    return await bot.send_message(
                         original_chat_id,
                         text=_["call_6"],
                     )
                 from ScarletV5.utils.inline.play import telegram_markup
                 button = telegram_markup(_, chat_id)
-                run = await app.send_photo(
+                run = await bot.send_photo(
                     chat_id=original_chat_id,
                     photo=(
                         config.TELEGRAM_VIDEO_URL
@@ -365,7 +368,7 @@ class Call(PyTgCalls):
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "tg"
             elif "vid_" in queued:
-                mystic = await app.send_message(original_chat_id, _["call_7"])
+                mystic = await bot.send_message(original_chat_id, _["call_7"])
                 try:
                     file_path, direct = await YouTube.download(
                         videoid,
@@ -392,14 +395,14 @@ class Call(PyTgCalls):
                 try:
                     await client.play(chat_id, stream)
                 except:
-                    return await app.send_message(
+                    return await bot.send_message(
                         original_chat_id,
                         text=_["call_6"],
                     )
                 img = await get_thumb(videoid)
                 button = stream_markup(_, chat_id)
                 await mystic.delete()
-                run = await app.send_photo(
+                run = await bot.send_photo(
                     chat_id=original_chat_id,
                     photo=img,
                     caption=_["stream_1"].format(
@@ -422,13 +425,13 @@ class Call(PyTgCalls):
                 try:
                     await client.play(chat_id, stream)
                 except:
-                    return await app.send_message(
+                    return await bot.send_message(
                         original_chat_id,
                         text=_["call_6"],
                     )
                 from ScarletV5.utils.inline.play import telegram_markup
                 button = telegram_markup(_, chat_id)
-                run = await app.send_photo(
+                run = await bot.send_photo(
                     chat_id=original_chat_id,
                     photo=config.STREAM_IMG_URL,
                     caption=_["stream_2"].format(user),
@@ -444,14 +447,14 @@ class Call(PyTgCalls):
                 try:
                     await client.play(chat_id, stream)
                 except:
-                    return await app.send_message(
+                    return await bot.send_message(
                         original_chat_id,
                         text=_["call_6"],
                     )
                 if videoid == "telegram":
                     from ScarletV5.utils.inline.play import telegram_markup
                     button = telegram_markup(_, chat_id)
-                    run = await app.send_photo(
+                    run = await bot.send_photo(
                         chat_id=original_chat_id,
                         photo=(
                             config.TELEGRAM_AUDIO_URL
@@ -472,7 +475,7 @@ class Call(PyTgCalls):
                 elif videoid == "soundcloud":
                     from ScarletV5.utils.inline.play import telegram_markup
                     button = telegram_markup(_, chat_id)
-                    run = await app.send_photo(
+                    run = await bot.send_photo(
                         chat_id=original_chat_id,
                         photo=config.SOUNCLOUD_IMG_URL,
                         caption=_["stream_1"].format(
@@ -489,7 +492,7 @@ class Call(PyTgCalls):
                 else:
                     img = await get_thumb(videoid)
                     button = stream_markup(_, chat_id)
-                    run = await app.send_photo(
+                    run = await bot.send_photo(
                         chat_id=original_chat_id,
                         photo=img,
                         caption=_["stream_1"].format(

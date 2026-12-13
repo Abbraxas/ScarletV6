@@ -23,3 +23,5 @@ cache/
 downloads/
 log.txt
 ScarletV5_backup_*/
+
+.env

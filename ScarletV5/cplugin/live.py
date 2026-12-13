@@ -3,7 +3,8 @@ import os
 from ScarletV5 import YouTube, app
 from ScarletV5.utils.channelplay import get_channeplayCB
 from ScarletV5.utils.decorators.language import languageCB
-from ScarletV5.utils.stream.stream import stream
+from ScarletV5.cplugin.play import stream
+from ScarletV5.utils.botmap import chat_bots
 from config import BANNED_USERS
 
 
@@ -40,7 +41,9 @@ async def play_live_stream(client, CallbackQuery, _):
     ffplay = True if fplay == "f" else None
     if not details["duration_min"]:
         try:
+            chat_bots[CallbackQuery.message.chat.id] = client
             await stream(
+                client,
                 _,
                 mystic,
                 user_id,

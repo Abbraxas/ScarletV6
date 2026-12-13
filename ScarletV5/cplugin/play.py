@@ -640,7 +640,7 @@ async def play_music(client: Client, CallbackQuery, _):
     return await mystic.delete()
 
 
-@Client.on_callback_query(filters.regex("ZEOmousAdmin") & ~BANNED_USERS)
+@Client.on_callback_query(filters.regex("AxiommousAdmin") & ~BANNED_USERS)
 async def ZEOmous_check(client: Client, CallbackQuery):
     try:
         await CallbackQuery.answer(
@@ -651,7 +651,7 @@ async def ZEOmous_check(client: Client, CallbackQuery):
         pass
 
 
-@Client.on_callback_query(filters.regex("ZEOPlaylists") & ~BANNED_USERS)
+@Client.on_callback_query(filters.regex("AxiomPlaylists") & ~BANNED_USERS)
 @languageCB
 async def play_playlists_command(client: Client, CallbackQuery, _):
     callback_data = CallbackQuery.data.strip()

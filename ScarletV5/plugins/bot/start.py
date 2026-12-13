@@ -23,6 +23,7 @@ from ScarletV5.utils.decorators.language import LanguageStart
 from ScarletV5.utils.formatters import get_readable_time
 from ScarletV5.utils.inline import help_pannel, private_panel, start_panel
 from config import BANNED_USERS, STREAMI_PICS, CMBOT
+from ScarletV5.plugins.bot.settings import send_clone_page
 from strings import get_string
 from ScarletV5.utils.pemoji import premiumize
 
@@ -61,6 +62,8 @@ async def start_pm(client, message: Message, _):
 
     if len(message.text.split()) > 1:
         name = message.text.split(None, 1)[1]
+        if name == "clone":
+            return await send_clone_page(message)
         if name[0:4] == "help":
             keyboard = help_pannel(_)
             return await message.reply_photo(
