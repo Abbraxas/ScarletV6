@@ -151,6 +151,7 @@ async def _download_via_api(link: str, kind: str, timeout: int) -> str:
                 timeout=aiohttp.ClientTimeout(total=timeout)
             ) as resp:
                 if resp.status != 200:
+                    print(f"[download API failed] status={resp.status} {(await resp.text())[:200]}")
                     return None
                 if external:
                     found = _find_external(external, video_id, extensions, resp)
@@ -162,7 +163,8 @@ async def _download_via_api(link: str, kind: str, timeout: int) -> str:
         if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
             return file_path
         return None
-    except Exception:
+    except Exception as e:
+        print(f"[download API error] {type(e).__name__}")
         if os.path.exists(file_path):
             try:
                 os.remove(file_path)
