@@ -1,3 +1,4 @@
+
 FROM python:3.11-slim-trixie
 
 ENV PYTHONUNBUFFERED=1 \
@@ -5,7 +6,17 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg aria2 git curl gcc libc6-dev && \
+    apt-get install -y --no-install-recommends \
+    ffmpeg \
+    aria2 \
+    git \
+    curl \
+    gcc \
+    libc6-dev && \
+    command -v ffmpeg && \
+    command -v ffprobe && \
+    ffmpeg -version && \
+    ffprobe -version && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app/
