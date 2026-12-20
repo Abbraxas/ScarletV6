@@ -1,1 +1,54 @@
-python3 -m ScarletV5
+#!/usr/bin/env bash
+# Make sure ffmpeg + ffprobe exist before the bot starts.
+# Works on Docker, Heroku (container), VPS, Railway, Render, Pterodactyl etc.
+
+export PATH="$PWD/bin:$PATH"
+
+have_ff() { command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1; }
+
+if ! have_ff; then
+  echo "[start] ffmpeg/ffprobe not found, trying to install..."
+
+  # 1) apt (only possible when running as root)
+  if [ "$(id -u)" = "0" ] && command -v apt-get >/dev/null 2>&1; then
+    (apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg) >/dev/null 2>&1
+  fi
+fi
+
+if ! have_ff; then
+  # 2) static build download (no root / no apt needed)
+  python3 - <<'PY'
+import os, platform, shutil, tarfile, tempfile, urllib.request
+
+arch = platform.machine().lower()
+name = "arm64" if arch in ("aarch64", "arm64") else "amd64"
+url = f"https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-{name}-static.tar.xz"
+dest = os.path.join(os.getcwd(), "bin")
+os.makedirs(dest, exist_ok=True)
+try:
+    with tempfile.TemporaryDirectory() as tmp:
+        archive = os.path.join(tmp, "ffmpeg.tar.xz")
+        print(f"[start] downloading {url}")
+        urllib.request.urlretrieve(url, archive)
+        with tarfile.open(archive) as tar:
+            for member in tar.getmembers():
+                base = os.path.basename(member.name)
+                if base in ("ffmpeg", "ffprobe") and member.isfile():
+                    src = tar.extractfile(member)
+                    target = os.path.join(dest, base)
+                    with open(target, "wb") as out:
+                        shutil.copyfileobj(src, out)
+                    os.chmod(target, 0o755)
+    print("[start] ffmpeg installed to ./bin")
+except Exception as e:
+    print(f"[start] could not download ffmpeg: {e}")
+PY
+fi
+
+if have_ff; then
+  echo "[start] ffmpeg OK: $(command -v ffmpeg)"
+else
+  echo "[start] WARNING: ffmpeg/ffprobe still missing. Install it manually (apt install ffmpeg)."
+fi
+
+exec python3 -m ScarletV5
